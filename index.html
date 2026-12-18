@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Nihil Obstat (ANO) — 让证据裁决 Agent 的工作</title>
-<meta name="description" content="ANO 是面向 AI 编程智能体的本地任务与发布裁决工具：用追加式账本、源码指纹、代码结构图和外部测试证据，判断“任务完成”或“可以发布”的声明是否有当前证据支持。">
+<meta name="description" content="ANO 是面向 AI 编程智能体的本地任务与发布裁决工具：用追加式账本、源码指纹、代码结构图和外部测试证据裁决任务与发布，并以 Post-RAG v1 知识脑统一管理业务知识、记忆与能力资产。">
 <meta name="theme-color" content="#f2ede1">
 <link rel="canonical" href="https://ano.cmd.gd/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Agent Nihil Obstat (ANO) — 让证据裁决 Agent 的工作">
-<meta property="og:description" content="证据绑定的任务与发布裁决，面向 AI 编程智能体。本地 alpha，MIT License。">
+<meta property="og:description" content="证据绑定的任务与发布裁决，加上 Post-RAG v1 知识脑：业务知识、记忆与能力资产统一纳入 7 个 MCP 工具。本地 alpha，MIT License。">
 <meta property="og:url" content="https://ano.cmd.gd/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f2ede1'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23a4302a' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='700' fill='%23a4302a'%3EA%3C/text%3E%3C/svg%3E">
 <style>
@@ -127,7 +127,7 @@ section.block{padding:clamp(56px,8vw,100px) 0;border-bottom:1px solid var(--rule
 .caps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
 .cap{padding:22px 22px 24px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:rgba(255,255,255,.22);transition:background .2s var(--ease)}
 .cap:hover{background:var(--paper-2)}
-.cap:nth-child(1),.cap:nth-child(7){grid-column:1/-1}
+.cap:nth-child(1){grid-column:1/-1}
 .cap-num{font-family:var(--font-mono);font-size:12px;color:var(--stamp);letter-spacing:.1em;display:block;margin-bottom:10px}
 .cap h3{font-family:var(--font-display);font-size:1.28rem;line-height:1.3;margin:0 0 8px}
 .cap p{margin:0;color:var(--ink-soft);font-size:.95rem;line-height:1.68}
@@ -157,6 +157,17 @@ section.block{padding:clamp(56px,8vw,100px) 0;border-bottom:1px solid var(--rule
 .verdict-demo p{margin:0;font-size:.96rem;color:var(--ink-soft)}
 .verdict-demo code{font-family:var(--font-mono);font-size:.86em;background:rgba(27,26,22,.08);padding:1px 6px}
 .stamp-yes{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;border:1.5px solid var(--seal);color:var(--seal);padding:7px 12px;transform:rotate(-2deg);white-space:nowrap;background:var(--seal-soft)}
+
+/* brain */
+.brain-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink);background:var(--paper)}
+.brain-cell{padding:24px 22px 26px;border-left:1px solid var(--rule)}
+.brain-cell:first-child{border-left:0}
+.brain-tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--stamp);display:block;margin-bottom:14px}
+.brain-cell h3{font-family:var(--font-display);font-size:1.3rem;line-height:1.28;margin:0 0 10px}
+.brain-cell p{margin:0;color:var(--ink-soft);font-size:.93rem;line-height:1.7}
+.brain-chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:20px;padding:16px 20px;border:1px dashed var(--rule-strong);background:rgba(255,255,255,.28);font-family:var(--font-mono);font-size:12px;letter-spacing:.03em;color:var(--ink-soft)}
+.brain-chain span{white-space:nowrap}
+.brain-chain i{font-style:normal;color:var(--stamp)}
 
 /* quickstart */
 .quick-grid{display:grid;gap:16px}
@@ -217,6 +228,9 @@ pre .p{color:#d98b63}
   .quick-notes{grid-template-columns:1fr}
   .quick-notes div{border-left:0;border-top:1px solid var(--rule)}
   .quick-notes div:first-child{border-top:0}
+  .brain-grid{grid-template-columns:1fr}
+  .brain-cell{border-left:0;border-top:1px solid var(--rule)}
+  .brain-cell:first-child{border-top:0}
 }
 @media (max-width:760px){
   body{font-size:16px}
@@ -227,7 +241,7 @@ pre .p{color:#d98b63}
   .ledger-row{grid-template-columns:1fr}
   .ledger-row>div+div{border-left:0;border-top:1px dashed var(--rule)}
   .caps{grid-template-columns:1fr}
-  .cap:nth-child(1),.cap:nth-child(7){grid-column:auto}
+  .cap:nth-child(1){grid-column:auto}
   .flow{grid-template-columns:1fr}
   .flow-step{border-left:0;border-top:1px solid var(--rule)}
   .flow-step:first-child{border-top:0}
@@ -251,6 +265,7 @@ pre .p{color:#d98b63}
       <a href="#why">为什么</a>
       <a href="#capabilities">核心能力</a>
       <a href="#how">裁决流程</a>
+      <a href="#brain">知识脑</a>
       <a href="#quickstart">快速开始</a>
       <a href="#boundaries">边界</a>
       <a class="gh" href="https://github.com/happy520ai/agent-nihil-obstat" target="_blank" rel="noopener">GitHub ↗</a>
@@ -265,7 +280,7 @@ pre .p{color:#d98b63}
       <div>
         <p class="eyebrow">AGENT NIHIL OBSTAT · 本地 ALPHA</p>
         <h1 id="hero-title">让证据裁决 Agent 的工作，而不是让 Agent <em>自己宣布成功</em>。</h1>
-        <p class="hero-lead">ANO 是一个面向 AI 编程智能体的本地任务与发布裁决工具。它结合追加式账本、源码指纹、代码结构和外部测试证据，判断“任务完成”或“可以发布”的声明是否有当前证据支持。</p>
+        <p class="hero-lead">ANO 是一个面向 AI 编程智能体的本地任务与发布裁决工具，也是一座证据绑定的项目知识脑。它用追加式账本、源码指纹、代码结构和外部测试证据裁决任务与发布，并把业务知识、记忆与能力资产收进同一套 7 工具入口。</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://github.com/happy520ai/agent-nihil-obstat" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
@@ -276,7 +291,8 @@ pre .p{color:#d98b63}
         <ul class="hero-meta" aria-label="项目状态">
           <li class="warn">本地 alpha · 非生产发布</li>
           <li>Node.js ≥ 22.18</li>
-          <li>MCP 7 工具</li>
+          <li>MCP 7 工具 · 全脑合一</li>
+          <li>知识脑 · Post-RAG v1</li>
           <li>MIT License</li>
         </ul>
       </div>
@@ -339,6 +355,10 @@ pre .p{color:#d98b63}
           <div role="cell"><span class="claim">我记得之前的工作</span></div>
           <div class="ask" role="cell">是否有显式保存、可检索的历史记录，而不是临时对话印象？</div>
         </div>
+        <div class="ledger-row" role="row">
+          <div role="cell"><span class="claim">知识库里查过了</span></div>
+          <div class="ask" role="cell">检索是否来自显式摄入的只读来源，带有条件门禁、覆盖收据与可复核的分面？</div>
+        </div>
       </div>
 
       <div class="note reveal">
@@ -354,8 +374,8 @@ pre .p{color:#d98b63}
       <div class="sec-head reveal">
         <span class="sec-index">§ 02 — 核心能力</span>
         <div>
-          <h2 id="cap-title">把任务、记忆、验收与审计<br>放进同一条证据链。</h2>
-          <p class="sec-intro">默认数据保存在本地；MCP 保持 7 个意图工具，而不是把复杂度推给调用方。</p>
+          <h2 id="cap-title">把任务、记忆、知识、能力资产与审计<br>放进同一条证据链。</h2>
+          <p class="sec-intro">默认数据保存在本地；MCP 保持 7 个意图工具，从任务裁决到业务知识脑统一入口，而不是把复杂度推给调用方。</p>
         </div>
       </div>
 
@@ -369,7 +389,7 @@ pre .p{color:#d98b63}
           <article class="cap reveal">
             <span class="cap-num">02 / 账本</span>
             <h3>追加式账本</h3>
-            <p>保存任务、记忆、验收和审计历史，支持完整性检查、恢复与视图重建。</p>
+            <p>保存任务、记忆、验收和审计历史，支持完整性检查、恢复、视图重建与视图检查点自动落盘的秒级热启动。</p>
           </article>
           <article class="cap reveal">
             <span class="cap-num">03 / 源码</span>
@@ -382,34 +402,44 @@ pre .p{color:#d98b63}
             <p>分别核验源码、真实制品 SHA-256、证据与人工批准状态；release verify 不是人工批准。</p>
           </article>
           <article class="cap reveal">
-            <span class="cap-num">05 / 记忆</span>
-            <h3>显式记忆与检索</h3>
-            <p>通过 note、recall 和 brief 恢复已保存的上下文，不自动采集真实客户端会话。</p>
+            <span class="cap-num">05 / 记忆脑</span>
+            <h3>轻量记忆脑（S0–S4）</h3>
+            <p>PROPOSAL 草稿区（TTL）与 quarantined 隔离区；源文件指纹联动 stale 标记与 CURRENT_FACT 硬阻断；FTS5 + 结构图 + 向量三路 RRF 融合；brief / recall 先给索引卡片，正文按需懒加载。</p>
           </article>
           <article class="cap reveal">
-            <span class="cap-num">06 / 接入</span>
+            <span class="cap-num">06 / 知识脑</span>
+            <h3>业务知识脑 · Post-RAG v1</h3>
+            <p>显式只读摄入 <code>sqlite://</code>、<code>docs://</code>、<code>http://</code>；持久化增量索引（BM25F + 精确分面 + provenance）；C0 冲突门禁、TaxonomyMap、CoverageReceipt 与证据 judge 有界多跳；向量旁路懒加载，失败显式降级。</p>
+          </article>
+          <article class="cap reveal">
+            <span class="cap-num">07 / 能力资产</span>
+            <h3>全资产统一纳管</h3>
+            <p>六域能力目录（memory / business / skills / tools / mcp / plugins）；自动发现宿主 MCP、Skill、Plugin、Tool 的脱敏元数据与指纹；<code>track(kind=capability)</code> 提供 list / load / sync / recall，load 不执行资产。</p>
+          </article>
+          <article class="cap reveal">
+            <span class="cap-num">08 / 接入</span>
             <h3>PM-mcp 项目接入</h3>
             <p>支持只读接入、历史快照和迁移；主写接管必须单独授权并显式确认。</p>
           </article>
           <article class="cap reveal">
-            <span class="cap-num">07 / 审计</span>
+            <span class="cap-num">09 / 审计</span>
             <h3>本地审计</h3>
             <p>提供漂移、安全、许可证、依赖与治理检查，把问题留在本地证据里，而不是留在语气里。</p>
           </article>
         </div>
 
         <aside class="tools-card reveal" aria-label="七个 MCP 意图工具">
-          <h3>MCP · 恰好 7 个工具</h3>
+          <h3>MCP · 恰好 7 个工具 · 全脑合一</h3>
           <ul class="tool-list">
-            <li><span>brief</span><small>恢复项目视图</small></li>
-            <li><span>explore</span><small>结构与影响范围</small></li>
-            <li><span>recall</span><small>检索历史证据</small></li>
-            <li><span>track</span><small>任务生命周期</small></li>
+            <li><span>brief</span><small>视图恢复 · 索引卡片</small></li>
+            <li><span>explore</span><small>符号与影响范围</small></li>
+            <li><span>recall</span><small>记忆 / 知识 / 资产混合召回</small></li>
+            <li><span>track</span><small>任务 · 接入 · 能力目录</small></li>
             <li><span>note</span><small>记录决策与坑</small></li>
             <li><span>verify</span><small>采集证据并裁决</small></li>
             <li><span>audit</span><small>漂移 / 安全 / 依赖</small></li>
           </ul>
-          <p class="foot">CLI 另提供 <code>ui</code>、<code>doctor</code>、<code>connect</code>、<code>takeover</code>、<code>setup</code> 等入口。</p>
+          <p class="foot">CLI 另提供 <code>ui</code>、<code>doctor</code>、<code>connect</code>、<code>takeover</code>、<code>setup</code> 等入口。<code>track(kind=capability)</code> 支持 list / load / sync / recall。</p>
         </aside>
       </div>
     </div>
@@ -430,7 +460,7 @@ pre .p{color:#d98b63}
         <div class="flow-step">
           <span class="step-no">STEP 01</span>
           <h3>工作与证据</h3>
-          <p>Agent 的任务陈述、源码变更，以及真实执行的测试与外部证据进入记录。</p>
+          <p>Agent 的任务陈述、源码变更、真实执行的测试与外部证据，连同显式摄入的业务知识进入记录。</p>
         </div>
         <div class="flow-step">
           <span class="step-no">STEP 02</span>
@@ -459,11 +489,51 @@ pre .p{color:#d98b63}
     </div>
   </section>
 
-  <!-- 04 QUICKSTART -->
+  <!-- 04 BRAIN -->
+  <section class="block" id="brain" aria-labelledby="brain-title">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="sec-index">§ 04 — 知识脑</span>
+        <div>
+          <h2 id="brain-title">不是把文档丢进向量库，<br>而是把检索做成证据过程。</h2>
+          <p class="sec-intro">M39–M43 把业务知识、记忆与能力资产并入同一座脑库：显式只读摄入、证据优先检索、冲突门禁与可解释的降级。</p>
+        </div>
+      </div>
+
+      <div class="brain-grid reveal">
+        <article class="brain-cell">
+          <span class="brain-tag">INGEST · 显式只读摄入</span>
+          <h3>先声明来源，再谈索引</h3>
+          <p><code>track(kind=capability, operation=sync)</code> 只对显式 <code>sources</code> 做只读切片：<code>sqlite://</code> 必须只读且仅允许单条 SELECT / WITH；<code>docs://</code> 支持根目录内 UTF-8 文本；<code>http://</code> 默认仅 loopback，公网需逐源显式允许。PDF / Word / Excel 返回 <code>unsupported</code>，不会伪装已索引。</p>
+        </article>
+        <article class="brain-cell">
+          <span class="brain-tag">RETRIEVE · 证据优先</span>
+          <h3>多路召回，带着收据返回</h3>
+          <p>持久化增量索引提供多字段 BM25F 与精确分面（分类 / 平台 / 地区 / 型号 / 关系 ID / 状态 / as_of）；<code>recall(capability_hybrid=true)</code> 对六域候选做 lexical / structure / vector RRF。响应附 <code>condition_rejections</code> 与 <code>coverage_receipt</code>，<code>taxonomy_map=true</code> 返回仅元数据导航聚合。</p>
+        </article>
+        <article class="brain-cell">
+          <span class="brain-tag">GUARD · 门禁与降级</span>
+          <h3>该拒绝时拒绝，该降级时降级</h3>
+          <p>C0 显式型号 / 渠道 / 地区冲突门禁不可从 Surface 关闭，同源 active <code>related_ids</code> 最多一跳扩展。向量旁路默认关闭，仅显式 <code>vector_enabled=true</code> 时尝试本机 Ollama <code>bge-m3</code>；不可用则 <code>vector_degraded=true</code>，BM25F 词法召回继续。brief 不接触 vector sidecar。</p>
+        </article>
+      </div>
+
+      <div class="brain-chain reveal" aria-label="知识脑证据链">
+        <span>显式来源</span><i aria-hidden="true">→</i>
+        <span>只读切片 · 来源指纹</span><i aria-hidden="true">→</i>
+        <span>BM25F + 分面 + RRF</span><i aria-hidden="true">→</i>
+        <span>C0 门禁 · 证据 judge</span><i aria-hidden="true">→</i>
+        <span>CoverageReceipt 可复核</span>
+      </div>
+      <p class="alpha-note reveal">业务切片摄入是显式调用的只读报告：不会自动把真实业务数据库写入账本或向量缓存；生产导入、跨项目持久化与公网同步需要单独授权与范围审计。</p>
+    </div>
+  </section>
+
+  <!-- 05 QUICKSTART -->
   <section class="block" id="quickstart" aria-labelledby="quick-title">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="sec-index">§ 04 — 快速开始</span>
+        <span class="sec-index">§ 05 — 快速开始</span>
         <div>
           <h2 id="quick-title">从源码构建，<br>先看计划再写入。</h2>
           <p class="sec-intro">当前是本地 alpha，从源码构建；不要假设可以直接从 npm 安装已发布版本。非交互与 dry-run 永远只输出计划。</p>
@@ -511,11 +581,11 @@ pre .p{color:#d98b63}
     </div>
   </section>
 
-  <!-- 05 BOUNDARIES -->
+  <!-- 06 BOUNDARIES -->
   <section class="block" id="boundaries" aria-labelledby="bound-title">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="sec-index">§ 05 — 边界</span>
+        <span class="sec-index">§ 06 — 边界</span>
         <div>
           <h2 id="bound-title">默认收敛权限，<br>如实说明限制。</h2>
           <p class="sec-intro">ANO 的设计原则是不替用户扩大授权；它的边界也写在这里，而不是留给想象。</p>
@@ -530,6 +600,8 @@ pre .p{color:#d98b63}
             <li>配置写入、项目接管和恢复需要显式确认；真实项目切换仍需具名人工授权。</li>
             <li>不自动批准发布，不自动 push、publish 或停用原有 PM-mcp。</li>
             <li>不自动读取客户端会话，不主动采集凭据、令牌或私钥。</li>
+            <li>能力目录的 list 只返回脱敏元数据；load 只加载已激活资产的指定版本，且不执行资产。</li>
+            <li>业务切片摄入是显式只读报告，不自动写入账本或向量缓存；生产导入、跨项目持久化与公网同步需单独授权与范围审计。</li>
             <li>默认数据保存在本地；导入的历史和导出包可能含敏感信息，分享前应人工检查。</li>
             <li>最终发布批准始终属于人，测试通过或 Gate 通过不等于生产发布授权。</li>
           </ul>
@@ -541,6 +613,8 @@ pre .p{color:#d98b63}
             <li>默认结构分析面向 TypeScript / JavaScript；Python 目前仅有 pytest 与 L0/L1 的隔离夹具证据，相关结构开关默认关闭，不能表述为已全面支持 Python。</li>
             <li>静态覆盖和影响范围是启发式结果，不证明业务语义正确，也不能替代真实测试。</li>
             <li>分布式探针和多主高可用属于可选实验模块；现有验证不等同于跨机部署、真实网络分区或生产 SLA。</li>
+            <li>PDF、Word、Excel 等 Office 文档提取尚未实现，返回 unsupported，不会伪装已索引。</li>
+            <li>向量旁路默认关闭；仅显式 vector_enabled=true 时尝试本地 Ollama bge-m3。无可用 provider 时明确标 vector_degraded=true；hash projection 只是离线特征哈希，不是神经 embedding，也不是语义准确性承诺。</li>
             <li>除已明确验证的客户端外，不宣称真实兼容；配置目录存在或命令可生成不代表宿主已经验证。</li>
             <li>证据身份不是密码学签名，账本与 Gate 也不能防御所有同用户恶意进程。</li>
             <li>Windows 掉电级持久性尚未得到承诺。</li>
