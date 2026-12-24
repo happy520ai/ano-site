@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANO 系统研究报告 · Agent Nihil Obstat（ANO）</title>
+<meta name="description" content="Agent Nihil Obstat（ANO）工程研究报告：面向智能体软件工作的证据绑定、知识治理与任务裁决。研究快照 M44 · HEAD 87e0fb2 · 2026-12-24。">
+<meta name="theme-color" content="#f4efe4">
+<link rel="canonical" href="https://ano.cmd.gd/report.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ANO 系统研究报告 · Agent Nihil Obstat（ANO）">
+<meta property="og:description" content="证据绑定、知识治理与任务裁决：综合当前分支实现、历史检索实验、受控只读试点与工程限制。">
+<meta property="og:url" content="https://ano.cmd.gd/report.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f4efe4'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23a12c26' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='700' fill='%23a12c26'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f4efe4;
+  --paper-2:#ece5d6;
+  --paper-3:#e1d8c4;
+  --ink:#1b1a16;
+  --ink-soft:#3f3a30;
+  --ink-faint:#625b4d;
+  --rule:#c9c0ab;
+  --rule-strong:#9d937d;
+  --stamp:#a12c26;
+  --stamp-soft:#f0dad5;
+  --seal:#245247;
+  --seal-soft:#dbe6df;
+  --dark:#16150f;
+  --dark-2:#211f17;
+  --dark-ink:#f2ede1;
+  --dark-muted:#b7ae9b;
+  --font-display:Georgia,"Times New Roman","Songti SC","STSong","SimSun",serif;
+  --font-body:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  --font-mono:"Cascadia Mono","Cascadia Code",Consolas,"SFMono-Regular",Menlo,monospace;
+  --wrap:1200px;
+  --gutter:clamp(20px,4.5vw,56px);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:88px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{
+  margin:0;
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16.5px;
+  line-height:1.85;
+  background:
+    linear-gradient(90deg,rgba(27,26,22,.03) 1px,transparent 1px) 0 0/96px 100%,
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--ink);color:var(--paper)}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--stamp)}
+:focus-visible{outline:2px solid var(--stamp);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--paper);padding:10px 16px;z-index:70}
+.skip:focus{top:12px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+
+/* progress */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none}
+.progress span{display:block;height:100%;width:0;background:var(--stamp)}
+
+/* header */
+.site-head{
+  position:sticky;top:0;z-index:40;
+  background:rgba(244,239,228,.93);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule);
+}
+.site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font-family:var(--font-mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.brand b{font-family:var(--font-display);font-size:21px;letter-spacing:.02em;font-weight:700}
+.brand span{color:var(--ink-faint)}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.2vw,26px);font-size:14px;white-space:nowrap}
+.nav a{text-decoration:none;color:var(--ink-soft);padding:4px 0}
+.nav a:hover{color:var(--ink);text-decoration:underline}
+.nav .gh{font-family:var(--font-mono);font-size:13px;border:1px solid var(--ink);padding:7px 12px;border-radius:2px;color:var(--ink)}
+.nav .gh:hover{background:var(--ink);color:var(--paper);text-decoration:none}
+
+/* masthead */
+.masthead{position:relative;padding:clamp(44px,6.5vw,88px) 0 clamp(34px,4.5vw,52px);border-bottom:1px solid var(--rule);overflow:hidden}
+.masthead::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 88% 6%,rgba(161,44,38,.08),transparent 46%)}
+.masthead .wrap{position:relative}
+.mast-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,.85fr);gap:clamp(28px,4vw,60px);align-items:start}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--stamp);display:flex;align-items:center;gap:12px;margin:0 0 22px;font-weight:600}
+.eyebrow::before{content:"";width:32px;height:1px;background:currentColor}
+.masthead h1{font-family:var(--font-display);font-weight:700;font-size:clamp(2rem,3.7vw,3.2rem);line-height:1.18;letter-spacing:-.015em;margin:0 0 22px;text-wrap:balance}
+.h1-org{display:block;font-family:var(--font-display);font-size:clamp(1.02rem,1.5vw,1.3rem);font-weight:700;letter-spacing:.01em;color:var(--stamp);margin-bottom:12px}
+.mast-lede{font-size:clamp(1rem,1.25vw,1.12rem);line-height:1.8;color:var(--ink-soft);max-width:36em;margin:0 0 26px}
+.mast-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;padding:12px 20px;border:1px solid var(--ink);border-radius:2px;text-decoration:none;transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--stamp);border-color:var(--stamp);color:#fff}
+.btn-ghost:hover{background:var(--paper-2)}
+.btn-link{font-size:14px;color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule-strong);padding-bottom:2px;margin-left:4px}
+.btn-link:hover{color:var(--stamp);border-color:var(--stamp)}
+.mast-meta{border:1px solid var(--ink);background:rgba(255,255,255,.32);padding:4px 20px 6px;box-shadow:5px 5px 0 var(--paper-3)}
+.mast-meta dl{margin:0}
+.mast-meta dl>div{padding:12px 0;border-top:1px solid var(--rule)}
+.mast-meta dl>div:first-child{border-top:0}
+.mast-meta dt{font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;color:var(--stamp);font-weight:600;margin-bottom:3px}
+.mast-meta dd{margin:0;font-size:15px;line-height:1.65;color:var(--ink-soft)}
+.mast-meta code{font-family:var(--font-mono);font-size:.94em;background:rgba(27,26,22,.075);padding:1px 5px;border-radius:2px;overflow-wrap:anywhere}
+.callout-version{margin-top:clamp(26px,3.6vw,40px);border:1px solid var(--rule-strong);border-left:3px solid var(--stamp);background:var(--paper-2);padding:18px clamp(18px,2.6vw,26px);display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 24px;align-items:start}
+.cv-tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--stamp);margin:4px 0 0;font-weight:600}
+.callout-version p{margin:0;font-size:15px;line-height:1.8;color:var(--ink-soft)}
+.callout-version code{font-family:var(--font-mono);font-size:.94em;background:rgba(27,26,22,.075);padding:1px 5px;border-radius:2px}
+
+/* at a glance */
+.glance{padding:clamp(36px,5vw,56px) 0;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.glance-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:22px}
+.glance-head h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.3rem,2.2vw,1.7rem);line-height:1.25;margin:0;letter-spacing:-.01em}
+.glance-head p{margin:0;font-size:14.5px;color:var(--ink-soft);line-height:1.6}
+.glance-kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:var(--stamp);font-weight:600;margin:0}
+.glance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink);background:var(--paper)}
+.glance-card{padding:20px 20px 18px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.glance-card b{display:block;font-family:var(--font-display);font-weight:700;font-size:clamp(1.9rem,2.9vw,2.5rem);line-height:1.08;letter-spacing:-.015em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.g-label{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--stamp);font-weight:600;margin:8px 0 6px}
+.glance-card p{margin:0;font-size:14px;line-height:1.65;color:var(--ink-soft)}
+.glance-note{margin:16px 0 0;font-size:14px;line-height:1.7;color:var(--ink-faint)}
+
+/* layout */
+.report-layout{display:grid;grid-template-columns:232px minmax(0,748px);gap:clamp(28px,4vw,60px);justify-content:space-between;padding-top:clamp(34px,4.5vw,52px);padding-bottom:clamp(56px,7vw,92px);align-items:start}
+.report-layout>*{min-width:0}
+.report-main{min-width:0}
+.toc{position:sticky;top:86px;max-height:calc(100vh - 108px);overflow-y:auto;padding:0 8px 16px 0;scrollbar-width:thin;scrollbar-color:var(--rule-strong) transparent}
+.toc-title{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--stamp);margin:0 0 12px;font-weight:600;padding-bottom:10px;border-bottom:1px solid var(--rule-strong)}
+.toc-list{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+.toc-list a{display:block;text-decoration:none;color:var(--ink-soft);border-left:2px solid transparent;margin-left:-1px;padding:5px 0 5px 12px;line-height:1.6;transition:color .15s var(--ease),border-color .15s var(--ease),background .15s var(--ease)}
+.toc-l1 a{font-family:var(--font-display);font-size:14.5px;font-weight:700;color:var(--ink);padding-top:10px;padding-bottom:6px}
+.toc-l2 a{font-size:13px;padding-left:22px}
+.toc-list a:hover{color:var(--stamp)}
+.toc-list a.active{color:var(--stamp);border-left-color:var(--stamp);background:rgba(161,44,38,.06)}
+.toc-foot{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--rule);font-size:13.5px}
+.toc-foot a{color:var(--ink-soft)}
+.toc-mobile{display:none;margin:0 0 26px;border:1px solid var(--ink);background:var(--paper-2)}
+.toc-mobile summary{padding:13px 16px;cursor:pointer;font-family:var(--font-mono);font-size:13px;letter-spacing:.04em;font-weight:600;color:var(--ink)}
+.toc-mobile summary:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.toc-mobile .toc-list{margin:0 12px 12px;border-left:0}
+.toc-mobile .toc-list a{padding-left:6px}
+
+/* prose */
+.prose{font-size:16.5px;line-height:1.86;color:var(--ink);min-width:0}
+.prose p{margin:0 0 1.05em}
+.prose strong{font-weight:650;color:var(--ink)}
+.prose a{color:var(--stamp)}
+.prose code{font-family:var(--font-mono);font-size:.94em;background:rgba(27,26,22,.075);padding:1px 5px;border-radius:2px;overflow-wrap:anywhere;word-break:normal}
+.prose ul,.prose ol{margin:0 0 1.15em;padding-left:1.45em}
+.prose li{margin:0 0 .45em;line-height:1.8}
+.prose li::marker{color:var(--stamp)}
+.prose h2.sec-h2{font-family:var(--font-display);font-weight:700;font-size:clamp(1.6rem,2.6vw,2.1rem);line-height:1.25;letter-spacing:-.01em;margin:62px 0 20px;padding-top:22px;border-top:2px solid var(--ink);color:var(--ink);text-wrap:balance}
+.prose > h2.sec-h2:first-child{margin-top:0;border-top:0;padding-top:0}
+.prose .h-no{display:block;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--stamp);margin-bottom:8px}
+.prose h3{font-family:var(--font-display);font-weight:700;font-size:clamp(1.2rem,1.9vw,1.46rem);line-height:1.35;margin:38px 0 12px;color:var(--ink);text-wrap:balance}
+.prose h3 .h-no{display:inline;margin-right:10px;font-size:12px;letter-spacing:.08em}
+.prose h4{font-family:var(--font-body);font-weight:650;font-size:1.04rem;line-height:1.5;margin:28px 0 8px;color:var(--ink)}
+.prose h4 .h-no{display:inline;margin-right:8px;font-size:12px;letter-spacing:.06em}
+
+/* tables */
+.tbl{margin:20px 0 26px}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--rule-strong);background:rgba(255,255,255,.3);-webkit-overflow-scrolling:touch}
+.tbl-scroll:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.tbl table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px;line-height:1.62}
+.tbl th{font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;font-weight:600;text-align:left;background:var(--ink);color:var(--paper);padding:10px 12px;vertical-align:bottom}
+.tbl td{padding:10px 12px;border-top:1px solid var(--rule);vertical-align:top;color:var(--ink-soft)}
+.tbl tbody tr:nth-child(even){background:rgba(27,26,22,.028)}
+.tbl td strong{color:var(--ink)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th.num{text-align:right}
+.tbl .mid{text-align:center}
+.tbl td.rowhead{color:var(--ink);font-weight:600}
+.tbl td code{font-size:.93em}
+
+/* evidence levels */
+.level-list{list-style:none;margin:18px 0 24px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--rule-strong);border-left:1px solid var(--rule-strong)}
+.level-list li{padding:15px 18px;border-right:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);background:rgba(255,255,255,.28);margin:0}
+.level-list .lvl-name{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--stamp);font-weight:600;margin-bottom:5px}
+.level-list p{margin:0;font-size:15px;line-height:1.72;color:var(--ink-soft)}
+
+/* support pair */
+.support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+.support-card{border:1px solid var(--rule-strong);padding:15px 18px;margin:0}
+.support-yes{background:var(--seal-soft);border-color:var(--seal)}
+.support-no{background:var(--stamp-soft);border-color:var(--stamp)}
+.support-tag{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;font-weight:600;margin-bottom:5px;color:var(--seal)}
+.support-no .support-tag{color:var(--stamp)}
+.support-card p{margin:0;font-size:15px;line-height:1.72;color:var(--ink-soft)}
+
+/* references */
+.prose ol.refs{list-style:none;counter-reset:ref;padding:0;margin:14px 0 26px}
+.prose ol.refs li{counter-increment:ref;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--rule);margin:0;font-size:15px;line-height:1.75;color:var(--ink-soft)}
+.prose ol.refs li:last-child{border-bottom:1px solid var(--rule)}
+.prose ol.refs li::before{content:counter(ref) ".";position:absolute;left:0;top:12px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--stamp)}
+.prose ol.refs li::marker{content:none}
+
+/* footer */
+.site-foot{background:var(--dark);color:var(--dark-muted);padding:34px 0 40px;border-top:1px solid var(--dark-2)}
+.site-foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px 32px;align-items:flex-end}
+.foot-kicker{font-family:var(--font-display);font-size:1.3rem;color:var(--dark-ink);margin:0 0 4px}
+.foot-note{font-size:13.5px;margin:0;color:var(--dark-muted);line-height:1.6}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.foot-links a{color:var(--dark-ink);text-decoration:none;border-bottom:1px solid rgba(242,237,225,.35);padding-bottom:2px}
+.foot-links a:hover{color:#fff;border-color:#fff}
+
+@media (max-width:1080px){
+  .report-layout{grid-template-columns:1fr;gap:0}
+  .toc{display:none}
+  .toc-mobile{display:block}
+  .report-main{max-width:760px;margin:0 auto;width:100%}
+}
+@media (max-width:900px){
+  .mast-grid{grid-template-columns:1fr}
+  .callout-version{grid-template-columns:1fr;gap:6px}
+  .glance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .site-head .wrap{flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:6px 16px}
+  .nav{gap:14px;flex-wrap:wrap;font-size:13px}
+  .nav a:not(.gh):not(.nav-keep){display:none}
+  .prose{font-size:16px}
+  .prose h2.sec-h2{margin-top:48px}
+  .btn{padding:11px 16px;font-size:14px}
+}
+@media (max-width:640px){
+  .glance-grid{grid-template-columns:1fr}
+  .level-list{grid-template-columns:1fr}
+  .support-grid{grid-template-columns:1fr}
+  .masthead h1{font-size:1.85rem}
+  .site-foot .wrap{align-items:flex-start}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .site-head,.progress,.toc,.toc-mobile,.mast-actions,.site-foot,.skip{display:none!important}
+  .masthead,.glance{padding:12pt 0}
+  .wrap{max-width:none;padding:0}
+  .prose{font-size:10.5pt;max-width:none}
+  .tbl-scroll{overflow:visible}
+  .tbl table{min-width:0;font-size:9pt}
+  .prose h2.sec-h2{break-after:avoid}
+  .tbl,.support-grid,.level-list,.callout-version{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Report","name":"Agent Nihil Obstat（ANO）系统研究报告","datePublished":"2026-12-24","inLanguage":"zh-CN","url":"https://ano.cmd.gd/report.html","description":"面向智能体软件工作的证据绑定、知识治理与任务裁决系统研究报告；研究快照 M44 · HEAD 87e0fb2。","about":["Agent Nihil Obstat","证据绑定","知识治理","任务裁决"]}
+</script>
+</head>
+<body id="top">
+<a class="skip" href="#report-body">跳到正文</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="ANO 首页"><b>ANO</b><span>Agent Nihil Obstat</span></a>
+    <nav class="nav" aria-label="报告导航">
+      <a class="nav-keep" href="index.html">← 首页</a>
+      <a href="#abstract">摘要</a>
+      <a class="gh" href="assets/ano-system-research-report.pdf">下载 PDF ↓</a>
+      <a class="gh" href="https://github.com/happy520ai/agent-nihil-obstat" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="masthead" aria-labelledby="report-title">
+    <div class="wrap">
+      <div class="mast-grid">
+        <div>
+          <p class="eyebrow">ENGINEERING RESEARCH REPORT · ANO · 2026-12-24</p>
+          <h1 id="report-title"><span class="h1-org">Agent Nihil Obstat（ANO）</span>面向智能体软件工作的证据绑定、知识治理与任务裁决系统研究报告</h1>
+          <p class="mast-lede">综合当前分支实现、仓库验收记录、历史检索实验与受控只读试点材料；逐项标注样本、日期与适用范围。</p>
+          <div class="mast-actions">
+            <a class="btn btn-primary" href="assets/ano-system-research-report.pdf">下载 PDF <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-ghost" href="#abstract">从摘要开始读 <span aria-hidden="true">↓</span></a>
+            <a class="btn-link" href="index.html">← 返回首页</a>
+          </div>
+        </div>
+        <aside class="mast-meta" aria-label="文档信息">
+          <dl>
+            <div><dt>文档类型</dt><dd>工程研究报告（基于实现、仓库验收记录与受控试点材料）</dd></div>
+            <div><dt>整理日期</dt><dd><time datetime="2026-12-24">2026-12-24</time></dd></div>
+            <div><dt>研究对象快照</dt><dd>Git 分支 <code>work/go-language-pack-m44</code>，HEAD <code>87e0fb2</code></dd></div>
+            <div><dt>研究状态</dt><dd>非同行评审；不是产品合规证明、生产 SLA 或独立第三方认证</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <aside class="callout-version" aria-label="版本证据声明">
+        <p class="cv-tag">版本证据声明</p>
+        <p>本文同时讨论两类证据：①当前检出分支中的 ANO 主系统和 M44 Go 语言包；②曾在另一历史提交/分支上完成的 M39–M43 知识脑与 Post‑RAG 研究记录。提交 <code>4c5e51a</code>（M39–M43 交付）不在本报告检出分支 HEAD 的祖先链中，其 Post‑RAG 实现和相关报告未随当前工作树提供。因此，M39–M43 的指标仅作为历史阶段证据，不代表当前 HEAD 已包含该实现或已在当前分支复现。文中所有结果均按来源、日期、样本和范围分别标注，不将不同试验拼成一个总准确率或总性能数字。</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="glance" aria-labelledby="glance-title">
+    <div class="wrap">
+      <div class="glance-head">
+        <p class="glance-kicker">AT A GLANCE</p>
+        <h2 id="glance-title">关键数字速览</h2>
+        <p>每个数字都带边界：样本、口径与适用范围见正文对应小节。</p>
+      </div>
+      <div class="glance-grid">
+        <div class="glance-card"><b>67</b><span class="g-label">受控请求</span><p>32 shadow + 35 controlled-readonly；不是自然客户流量。</p></div>
+        <div class="glance-card"><b>64 · 1 · 2</b><span class="g-label">回答 · 澄清 · 拒绝</span><p>三类合计 67；未知或无法安全回答不强行补值。</p></div>
+        <div class="glance-card"><b>0</b><span class="g-label">无依据回答监控事件</span><p>试点监控字段值；非独立盲审，非“零幻觉”保证。</p></div>
+        <div class="glance-card"><b>1 / 0</b><span class="g-label">写入拦截 / 实际副作用</span><p>受控只读边界有效；没有执行业务写入。</p></div>
+        <div class="glance-card"><b>64/64</b><span class="g-label">精确别名回放匹配</span><p>有界字段与采集时间匹配，不是开放式问答准确率。</p></div>
+        <div class="glance-card"><b>3,137 / 3,140</b><span class="g-label">当前 HEAD npm test</span><p>3 项失败均为 verify schema pin 不一致；未宣称完整质量矩阵通过。</p></div>
+      </div>
+      <p class="glance-note">以上数字均出自本报告 §4；本地 shadow / controlled-readonly 试点不是客户面对的生产部署，也不构成准确率或 SLA 保证。</p>
+    </div>
+  </section>
+
+  <div class="wrap report-layout">
+    <aside class="toc" aria-label="报告目录">
+      <p class="toc-title">CONTENTS · 目录</p>
+      <ol class="toc-list">
+<li class="toc-l1"><a href="#abstract">摘要</a></li>
+<li class="toc-l1"><a href="#s1">1 引言</a></li>
+<li class="toc-l2"><a href="#s1-1">1.1 研究背景</a></li>
+<li class="toc-l2"><a href="#s1-2">1.2 研究目标</a></li>
+<li class="toc-l2"><a href="#s1-3">1.3 研究范围和结论等级</a></li>
+<li class="toc-l1"><a href="#s2">2 系统定位与总体架构</a></li>
+<li class="toc-l2"><a href="#s2-1">2.1 产品定位</a></li>
+<li class="toc-l2"><a href="#s2-2">2.2 关键组件</a></li>
+<li class="toc-l2"><a href="#s2-3">2.3 证据链</a></li>
+<li class="toc-l2"><a href="#s2-4">2.4 与传统 RAG 的技术差异</a></li>
+<li class="toc-l1"><a href="#s3">3 研究方法</a></li>
+<li class="toc-l2"><a href="#s3-1">3.1 证据采集</a></li>
+<li class="toc-l2"><a href="#s3-2">3.2 数据类别</a></li>
+<li class="toc-l2"><a href="#s3-3">3.3 性能口径</a></li>
+<li class="toc-l2"><a href="#s3-4">3.4 当前分支复核</a></li>
+<li class="toc-l1"><a href="#s4">4 结果</a></li>
+<li class="toc-l2"><a href="#s4-1">4.1 RQ1：系统是否形成闭环证据架构？</a></li>
+<li class="toc-l2"><a href="#s4-2">4.2 RQ2：检索研究证据显示什么？</a></li>
+<li class="toc-l2"><a href="#s4-3">4.3 RQ3：性能及可扩展性证据是否成熟？</a></li>
+<li class="toc-l2"><a href="#s4-4">4.4 RQ4：真实业务试点验证了什么？</a></li>
+<li class="toc-l2"><a href="#s4-5">4.5 RQ5：当前分支工程质量与 M44 Go 能力如何？</a></li>
+<li class="toc-l1"><a href="#s5">5 讨论</a></li>
+<li class="toc-l2"><a href="#s5-1">5.1 技术贡献与可信点</a></li>
+<li class="toc-l2"><a href="#s5-2">5.2 需要谨慎解释的结果</a></li>
+<li class="toc-l2"><a href="#s5-3">5.3 证据治理本身仍需治理</a></li>
+<li class="toc-l2"><a href="#s5-4">5.4 对传统 RAG 的公平比较要求</a></li>
+<li class="toc-l1"><a href="#s6">6 威胁、限制与研究伦理</a></li>
+<li class="toc-l1"><a href="#s7">7 结论</a></li>
+<li class="toc-l1"><a href="#s8">8 后续研究设计建议</a></li>
+<li class="toc-l1"><a href="#refs">参考资料与复核入口</a></li>
+<li class="toc-l2"><a href="#refs-current">当前工作树与契约</a></li>
+<li class="toc-l2"><a href="#refs-history">历史阶段与受控试点</a></li>
+      </ol>
+      <p class="toc-foot"><a href="assets/ano-system-research-report.pdf">下载 PDF ↓</a></p>
+    </aside>
+    <div class="report-main">
+      <details class="toc-mobile">
+        <summary>目录 · 展开查看全部章节</summary>
+        <ol class="toc-list">
+<li class="toc-l1"><a href="#abstract">摘要</a></li>
+<li class="toc-l1"><a href="#s1">1 引言</a></li>
+<li class="toc-l2"><a href="#s1-1">1.1 研究背景</a></li>
+<li class="toc-l2"><a href="#s1-2">1.2 研究目标</a></li>
+<li class="toc-l2"><a href="#s1-3">1.3 研究范围和结论等级</a></li>
+<li class="toc-l1"><a href="#s2">2 系统定位与总体架构</a></li>
+<li class="toc-l2"><a href="#s2-1">2.1 产品定位</a></li>
+<li class="toc-l2"><a href="#s2-2">2.2 关键组件</a></li>
+<li class="toc-l2"><a href="#s2-3">2.3 证据链</a></li>
+<li class="toc-l2"><a href="#s2-4">2.4 与传统 RAG 的技术差异</a></li>
+<li class="toc-l1"><a href="#s3">3 研究方法</a></li>
+<li class="toc-l2"><a href="#s3-1">3.1 证据采集</a></li>
+<li class="toc-l2"><a href="#s3-2">3.2 数据类别</a></li>
+<li class="toc-l2"><a href="#s3-3">3.3 性能口径</a></li>
+<li class="toc-l2"><a href="#s3-4">3.4 当前分支复核</a></li>
+<li class="toc-l1"><a href="#s4">4 结果</a></li>
+<li class="toc-l2"><a href="#s4-1">4.1 RQ1：系统是否形成闭环证据架构？</a></li>
+<li class="toc-l2"><a href="#s4-2">4.2 RQ2：检索研究证据显示什么？</a></li>
+<li class="toc-l2"><a href="#s4-3">4.3 RQ3：性能及可扩展性证据是否成熟？</a></li>
+<li class="toc-l2"><a href="#s4-4">4.4 RQ4：真实业务试点验证了什么？</a></li>
+<li class="toc-l2"><a href="#s4-5">4.5 RQ5：当前分支工程质量与 M44 Go 能力如何？</a></li>
+<li class="toc-l1"><a href="#s5">5 讨论</a></li>
+<li class="toc-l2"><a href="#s5-1">5.1 技术贡献与可信点</a></li>
+<li class="toc-l2"><a href="#s5-2">5.2 需要谨慎解释的结果</a></li>
+<li class="toc-l2"><a href="#s5-3">5.3 证据治理本身仍需治理</a></li>
+<li class="toc-l2"><a href="#s5-4">5.4 对传统 RAG 的公平比较要求</a></li>
+<li class="toc-l1"><a href="#s6">6 威胁、限制与研究伦理</a></li>
+<li class="toc-l1"><a href="#s7">7 结论</a></li>
+<li class="toc-l1"><a href="#s8">8 后续研究设计建议</a></li>
+<li class="toc-l1"><a href="#refs">参考资料与复核入口</a></li>
+<li class="toc-l2"><a href="#refs-current">当前工作树与契约</a></li>
+<li class="toc-l2"><a href="#refs-history">历史阶段与受控试点</a></li>
+        </ol>
+      </details>
+      <article class="prose" id="report-body">
+<h2 id="abstract" class="sec-h2">摘要</h2>
+<p>Agent Nihil Obstat（ANO）是一套以本地项目工作为对象的智能体工程治理系统。它试图解决的不只是“怎样让模型搜到相关文本”，而是如何让项目事实、代码结构、任务状态和测试结果保持可追溯，并让任务完成状态绑定到实际执行证据、当前源码指纹与代码图新鲜度。系统核心由追加式账本、可重建投影、源码结构图、AnchorProbe 记忆/证据检索、Gate 任务裁决、CLI/MCP Surface、Connect 接入及显式授权机制组成。其技术路线将知识检索与证据适用性判断分开：检索命中不直接等同于事实正确，覆盖不足、冲突、过期或来源不明时，应返回缺口、降级、澄清或阻止，而不把未知伪装成确定结论。</p>
+<p>本报告采用分层证据综合方法：分别审阅当前 HEAD 的源码/契约、历史合成基准、授权的匿名真实业务快照测试、当前分支本机测试，以及尚未完成的生产/用户效果证据。历史 Post‑RAG 阶段在固定 70 问、未见 35 问以及经授权的只读 SQLite 快照上记录了若干召回与误拒指标；例如 20 个目标为真实商品型号的评测查询中，C0 Top‑5 any‑gold 为 1.00、citation precision 为 1.00；10 个构造 OOD 评测查询的 false-positive 从 1.00 降为 0。该 20/10 组是评测集，不是自然用户查询流量。该实验来自不在当前 HEAD 祖先链中的历史提交，且样本有限，不能外推为普遍准确率。</p>
+<p>M32 本地只读/影子试点记录了验收脚本构造的 67 次受控请求（不是自然用户流量），其中 64 次回答、1 次澄清、2 次拒绝；监控字段记录 0 条无依据回答事件、1 次写入尝试拦截和 0 次实际副作用，并通过回滚演练。它不是客户面对的生产部署，也不是独立盲审。M41 真实项目记录显示六个样本的查询均返回相关引用，但 brief 冷启动 603.92 ms，warm P95 510.63 ms，500 ms 目标未达，并由项目所有者按具名例外关闭。M22 的会话级节时、误拦和用户收益指标未采集。</p>
+<p>当前 HEAD 的本机验证中，typecheck、build、check-docs 通过，四个 Go 定向测试文件共 17/17 测试通过；完整 <code>npm test</code> 为 3140 项中 3137 通过、3 失败，失败均暴露 <code>verify</code> 工具 schema 的当前哈希与旧 pin 不一致。故本报告不把 2026-12-21 的历史全量 coverage 报告冒充为当前 HEAD 的完整通过矩阵，也不声称当前分支已通过最新的完整质量门禁。综合判断：ANO 已形成较成熟的本地证据治理与任务裁决架构，并有局部受控数据支持其机制可运行；尚无充分证据证明相对传统 RAG 的通用提效、生产可靠性、真实用户 ROI 或跨平台 Go 项目验收。</p>
+<p><strong>关键词：</strong>智能体工程；事件溯源；证据绑定；知识治理；检索增强生成；代码结构图；fail-closed；软件测试</p>
+<h2 id="s1" class="sec-h2"><span class="h-no">§ 1</span>引言</h2>
+<h3 id="s1-1"><span class="h-no">1.1</span>研究背景</h3>
+<p>大型语言模型可以解释和生成代码，但项目级智能体工作还面临持续性问题：模型可能在新会话中失去上次的决策与断点；相似但过期的说明可能被当成当前规则；静态分析存在动态加载和不确定边；任务“已完成”的自我声明未必对应真实执行；即便检索到相关片段，也不能说明关键证据是否齐备。</p>
+<p>传统文档检索或 RAG 通常以文本切片、词法/向量召回和 Top‑K 上下文组装为主。ANO 的研究问题更偏向软件工程治理：如何把事实来源、项目范围、有效时间、版本关系、代码图 revision、测试执行结果和任务裁决连接起来，使不确定性显式化并避免“相关内容被误当成已验证事实”。ANO 并不排斥 FTS/BM25 或向量召回；它尝试在召回层之上增加可追溯状态和证据门禁。</p>
+<h3 id="s1-2"><span class="h-no">1.2</span>研究目标</h3>
+<p>本报告不评价单一算法，而是对整个 ANO 项目做工程证据综合，回答：</p>
+<ol>
+<li>ANO 的系统架构与传统文档型知识库/RAG 的技术侧重点有何区别？</li>
+<li>账本、结构图、Probe、Gate 和 Surface 如何构成证据链？</li>
+<li>仓库记录的检索、性能、可靠性和真实业务快照数据分别能支持什么结论？</li>
+<li>当前分支的实现与测试状态、跨平台/真实项目状态如何？</li>
+<li>哪些关键结论仍缺少用户研究、生产数据或同条件对照？</li>
+</ol>
+<h3 id="s1-3"><span class="h-no">1.3</span>研究范围和结论等级</h3>
+<p>本文把“已实现”“已在夹具验证”“在真实来源上只读验证”“正式用户/生产验证”分开。具体结论分为：</p>
+<ul class="level-list">
+<li><span class="lvl-name">实现证据</span><p>源码、契约和自动化回归证明代码路径存在且行为受约束。</p></li>
+<li><span class="lvl-name">合成实验</span><p>确定性 fixture 上对召回、延迟或边界进行对照，不等同生产数据。</p></li>
+<li><span class="lvl-name">真实来源受控测试</span><p>授权业务数据库或项目副本中的只读聚合/别名回放，不等同客户使用。</p></li>
+<li><span class="lvl-name">真实使用效果</span><p>用户满意度、任务时间、人工纠错、留存、成本与业务结果；若无记录则标为未测。</p></li>
+</ul>
+<h2 id="s2" class="sec-h2"><span class="h-no">§ 2</span>系统定位与总体架构</h2>
+<h3 id="s2-1"><span class="h-no">2.1</span>产品定位</h3>
+<p>README 将 ANO 定位为本地 alpha 工程：智能体可以描述工作，但任务完成和发布条件由账本、源码指纹、代码图与外部执行证据计算，最终发布批准属于具名人工。README 因此，ANO 更适合描述为<strong>智能体项目工作的证据治理与裁决层</strong>，而不是独立的大模型、通用企业搜索引擎或已发布的云端知识库。</p>
+<h3 id="s2-2"><span class="h-no">2.2</span>关键组件</h3>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="组件 / 技术职责 / 研究意义与边界"><table><thead><tr><th scope="col">组件</th><th scope="col">技术职责</th><th scope="col">研究意义与边界</th></tr></thead><tbody>
+<tr><td class="rowhead"><strong>Ledger</strong></td><td>追加式事件记录；规范化 JSON 与 SHA‑256 事件哈希；事件链校验；任务、证据、记忆和结构查询事件</td><td>保留变化历史，不靠覆盖旧记录表达状态变化；哈希说明字节身份/完整性，不证明语义正确。见 <code>src/ledger/event.ts</code> 与 <code>src/ledger/event.ts</code>。</td></tr>
+<tr><td class="rowhead"><strong>可重建投影</strong></td><td>从权威事件生成 SQLite 读视图与缓存</td><td>查询加速数据可重建；账本与投影分离，避免把缓存误当权威来源。AnchorProbe 集成设计说明 Ledger 与 Memory 投影的责任划分。集成设计</td></tr>
+<tr><td class="rowhead"><strong>Structure / Graph</strong></td><td>解析 TS/JS 及当前 M44 Go 的受限结构；记录符号、导入/调用关系、未知项、图 revision 与 freshness</td><td>给影响分析和测试覆盖门禁提供静态证据；不等同运行时语义或业务正确性。Go 仅单模块 L0/L1，见 ADR‑016。</td></tr>
+<tr><td class="rowhead"><strong>Memory / AnchorProbe</strong></td><td>版本化记忆、事实键、时间模式、来源状态、关系边、候选别名、有界图遍历、冲突/缺口/覆盖状态</td><td>从“命中一段文本”推进为“标识候选证据及其适用性”；<code>SUFFICIENT</code> 只针对调用方声明的需求，不证明自由文本回答正确。见 <code>src/memory/probe.ts</code> 与 <code>src/memory/probe.ts</code>。</td></tr>
+<tr><td class="rowhead"><strong>Gate</strong></td><td>执行实际测试命令、解析测试结果、绑定 evidence_id、源码指纹与图 revision；据策略裁决任务是否完成</td><td>避免裸 <code>done</code> 和自报测试结果；执行通过仍不证明测试质量、生产安全或业务正确。见 <code>src/gate/verdict.ts</code> 与 usage。</td></tr>
+<tr><td class="rowhead"><strong>Surface</strong></td><td>CLI 与 7 个 MCP 工具提供 brief、explore、recall、track、note、verify、audit</td><td>工具数固定，不暴露人工专属发布批准、attestation、push 等能力。README</td></tr>
+<tr><td class="rowhead"><strong>Connect / Takeover</strong></td><td>Connect 对本地 PM 来源只读接入；强制接管需具名授权、显式确认、备份、迁移、对账与可恢复状态机</td><td>来源业务完成与 ANO Gate 验收分离；接管授权不是宿主权限，也不是自动发布许可。README</td></tr>
+<tr><td class="rowhead"><strong>Dashboard / Audit / Readiness</strong></td><td>本机只读状态展示、有限操作遥测、依赖/许可证/安全/漂移审计、发布证据分级</td><td>只覆盖声明范围；Dashboard 不是宿主完整 APM，Readiness 不是自动发布审批。M30 遥测证据</td></tr>
+<tr><td class="rowhead"><strong>Orchestration</strong></td><td>项目内计划、任务 DAG、checkpoint 与资源策略</td><td>真实宿主 session 创建/派发 API 未验证；本地 fake adapter 测试不能充当真实派发能力。M29 blocker</td></tr>
+</tbody></table></div></figure>
+<h3 id="s2-3"><span class="h-no">2.3</span>证据链</h3>
+<p>在典型任务完成路径中，ANO 取得任务及 touched 文件集合，读取当前源码/图快照，执行调用方声明的测试命令，解析原始执行结果，再检查 source fingerprint、graph revision、覆盖策略及证据新鲜度。只有满足对应条件时，Gate 才产生可供 task completion 引用的 evidence_id。代码结构证据本身不替代测试执行；记忆或 context 校验也不自动成为任务完成凭证。Gate 契约；AnchorProbe 与 Gate 责任边界。</p>
+<h3 id="s2-4"><span class="h-no">2.4</span>与传统 RAG 的技术差异</h3>
+<p>差异并不是“ANO 完全不用 BM25 或向量库”。ANO 历史知识脑阶段包含 FTS5/BM25F、可选向量旁路、RRF、多跳扩展、条件门禁、导航地图和覆盖收据。更根本的差异是：</p>
+<ol>
+<li><strong>持久化单位：</strong>从文档块扩展为项目事件、事实版本、来源、有效区间、决策、任务和执行证据。</li>
+<li><strong>检索目标：</strong>除相关性排序外，还要判断候选是否处于当前 scope/时间、是否 stale/被替代/冲突、是否来自授权来源。</li>
+<li><strong>完整性表达：</strong>把 missing、ambiguous、out_of_scope、预算截断和检索模式降级作为返回状态，不以静默 Top‑K 截断表示完整。</li>
+<li><strong>执行耦合：</strong>对代码变更还需检查结构图和真实测试执行，再由 Gate 裁决，而不是把 RAG 引用本身作为任务通过凭证。</li>
+<li><strong>可选语义模型：</strong>embedding 或 judge 可以参与候选召回/建议，但不应自动获得来源授权、版本裁决权或 Gate 权限。</li>
+</ol>
+<p>以上是系统架构取舍，不是“普遍优于传统 RAG”的经实验结论。</p>
+<h2 id="s3" class="sec-h2"><span class="h-no">§ 3</span>研究方法</h2>
+<h3 id="s3-1"><span class="h-no">3.1</span>证据采集</h3>
+<p>研究材料来自当前工作树源码与测试、项目 ADR/限制文档、<code>.pm</code> 项目任务账本、可追溯的历史 benchmark 报告，以及 M32 受控只读试点汇总。读取时按如下顺序确认：</p>
+<ol>
+<li>先确定 Git HEAD 和报告提交是否属于当前 HEAD 的祖先；</li>
+<li>区分源码/测试实现、任务状态、设计目标与测量结果；</li>
+<li>对每项数字记录样本、运行环境、输入类型、测量层级和日期；</li>
+<li>只对同数据、同查询、同预算的比较作横向解释；</li>
+<li>真实来源试点与合成 fixture 分表，未测结果不补零。</li>
+</ol>
+<h3 id="s3-2"><span class="h-no">3.2</span>数据类别</h3>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="类别 / 样本/材料 / 使用方式"><table><thead><tr><th scope="col">类别</th><th scope="col">样本/材料</th><th scope="col">使用方式</th></tr></thead><tbody>
+<tr><td>结构与 Gate 单测/集成测试</td><td>当前 HEAD 的当前本机测试命令</td><td>评估实现路径和回归状态；不作用户价值推断。</td></tr>
+<tr><td>Probe/检索合成基准</td><td>1k–100k 合成事件、固定合成问答集、固定多跳语料</td><td>评估特定存储/召回配置和预算；不得外推实际项目查询分布。</td></tr>
+<tr><td>授权真实数据快照</td><td>M32 匿名单店商品数据；M41/M43 授权 SQLite 数据的只读聚合</td><td>评估限定字段和限定问题上的匹配/引用；不包含客户-facing 部署。</td></tr>
+<tr><td>真实会话/经济效果</td><td>M22 真实会话候选记录、用户反馈与人工标注</td><td>当前会话级指标缺失；不用于计算节时或 ROI。</td></tr>
+</tbody></table></div></figure>
+<h3 id="s3-3"><span class="h-no">3.3</span>性能口径</h3>
+<p>本报告把数据库单次查询、Probe 全程、Surface/brief、manifest/verify consumer、分布式 scatter/gather、重放/构建与端到端用户请求视为不同指标。各自的 ms 数字不合并，也不把数据库层 P95 称为 AI 端到端延迟。延迟指标优先同时报告 P50/P95/P99、样本数、冷热状态、数据规模、平台和方法边界。</p>
+<h3 id="s3-4"><span class="h-no">3.4</span>当前分支复核</h3>
+<p>本报告整理期间在 Windows x64 本机对当前 HEAD 复核了：<code>npm run typecheck</code>、<code>npm run build</code>、<code>npm run check-docs</code>、四个 Go 相关测试文件、<code>npm test</code> 和 <code>node scripts/check-schema.ts</code>。这些是 2026-12-24 当前工作树运行结果，不是历史全量矩阵的替代。<code>npm run coverage</code> 未在本次复核中形成新的完整通过报告。</p>
+<h2 id="s4" class="sec-h2"><span class="h-no">§ 4</span>结果</h2>
+<h3 id="s4-1"><span class="h-no">4.1</span>RQ1：系统是否形成闭环证据架构？</h3>
+<p><strong>结果：形成了较完整的本地代码与任务证据闭环，但不等于模型输出或生产行为的全程自动保证。</strong></p>
+<ul>
+<li>事件词汇为追加式；事件按规范化 JSON 计算 SHA‑256，事件链校验 <code>prev_hash</code>。<code>src/ledger/event.ts</code> <code>src/ledger/event.ts</code></li>
+<li>AnchorProbe 采用严格请求字段、显式时间模式和 bounded budget；候选按事实键/路由维度进入检索池，随后在预算范围内按类型关系做 breadth-first 遍历。契约 <code>src/memory/probe.ts</code> <code>src/memory/probe.ts</code></li>
+<li>Probe 对版本替代、来源 stale、冲突、缺口、预算终止与 completeness 分别记录；caller 要求的事实覆盖不全时返回 <code>INSUFFICIENT</code> 或 <code>UNKNOWN</code>，而不是把未查到记成事实不存在。<code>src/memory/probe.ts</code> <code>src/memory/probe.ts</code></li>
+<li>Gate 将测试结果与源码指纹、图 revision 和 freshness 绑定；任务完成需要证据，缺证据或源码/图过期会阻断。<code>src/gate/verdict.ts</code> usage</li>
+</ul>
+<div class="support-grid">
+<div class="support-card support-yes"><span class="support-tag">可支持结论</span><p>系统在代码层实现了“数据/记忆可追溯—候选可检索—缺口可报告—任务由执行证据裁决”的机制。</p></div>
+<div class="support-card support-no"><span class="support-tag">不可支持结论</span><p>这些机制不能证明模型自然语言语义无误、测试集合覆盖全部真实故障、宿主一定触发 ANO 或所有人工绕过路径被阻止。</p></div>
+</div>
+<h3 id="s4-2"><span class="h-no">4.2</span>RQ2：检索研究证据显示什么？</h3>
+<h4 id="s4-2-1"><span class="h-no">4.2.1</span>M42 同语料合成多跳消融（历史研究）</h4>
+<p>M42‑05 历史报告对同一份合成语料、12 个问题、21 个切片、5 个来源比较 FTS5/BM25、混合 RRF、证据扩展与本地规则 judge。来源为历史 commit <code>4c5e51a</code> 的 <code>docs/evidence/m42-evidence-retrieval.md</code>；不在当前 HEAD 祖先链中，相关脚本和 fixture 不在当前工作树。</p>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="配置 / Recall@5 / Recall@10 / AllEvidence@10 / P50 / P95"><table><thead><tr><th scope="col">配置</th><th scope="col" class="num">Recall@5</th><th scope="col" class="num">Recall@10</th><th scope="col" class="num">AllEvidence@10</th><th scope="col" class="num">P50</th><th scope="col" class="num">P95</th></tr></thead><tbody>
+<tr><td>FTS5/BM25</td><td class="num">0.7500</td><td class="num">0.7500</td><td class="num">0.3333</td><td class="num">0.113 ms</td><td class="num">9.203 ms</td></tr>
+<tr><td>Hybrid RRF</td><td class="num">1.0000</td><td class="num">1.0000</td><td class="num">0.8333</td><td class="num">1.812 ms</td><td class="num">5.126 ms</td></tr>
+<tr><td>RRF + 一轮证据扩展</td><td class="num">1.0000</td><td class="num">1.0000</td><td class="num">0.9167</td><td class="num">2.650 ms</td><td class="num">3.356 ms</td></tr>
+<tr><td>RRF + 扩展 + 本地规则 judge</td><td class="num">1.0000</td><td class="num">1.0000</td><td class="num">0.9167</td><td class="num">3.514 ms</td><td class="num">4.825 ms</td></tr>
+</tbody></table></div></figure>
+<p>该历史实验中向量 lane 是 token-overlap 替身，不是神经 embedding；judge 是本地规则实现，未调用外部服务。结果支持的限定结论是：<strong>在该固定合成语料上</strong>，多 lane 与一轮扩展提高了完整 gold evidence 覆盖。它不能说明真实问答普遍准确，也不能代表当前 HEAD 当前实现。</p>
+<h4 id="s4-2-2"><span class="h-no">4.2.2</span>M43 Post‑RAG 固定问集与未见模板族（历史阶段）</h4>
+<p>历史 M43 验收报告记录冻结 70 问与未见 35 问；相关数据来自 <code>4c5e51a</code>，其报告当时明确区分 C0 与 C0_entity，不应只引用最亮眼的单列而略去 baseline。</p>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="数据集 / arm / Recall@20 / HardNeg@5 / OOD FP / Citation precis"><table><thead><tr><th scope="col">数据集 / arm</th><th scope="col" class="num">Recall@20</th><th scope="col" class="num">HardNeg@5</th><th scope="col" class="num">OOD FP</th><th scope="col" class="num">Citation precision</th><th scope="col" class="num">AllEvidence@5</th></tr></thead><tbody>
+<tr><td>冻结 70 问 C0</td><td class="num">1.0000</td><td class="num">0.0526</td><td class="num">0.1000</td><td class="num">0.7644</td><td class="num">0.9833</td></tr>
+<tr><td>冻结 70 问 C0_entity</td><td class="num">1.0000</td><td class="num">0</td><td class="num">0</td><td class="num">0.9000</td><td class="num">0.7333</td></tr>
+<tr><td>未见 35 问 C0</td><td class="num">1.0000</td><td class="num">0</td><td class="num">0</td><td class="num">0.8911</td><td class="num">0.9667</td></tr>
+</tbody></table></div></figure>
+<p>冻结 test split 的 C0_entity 适用子集分母为 Recall/precision <code>n=60</code>、hard-negative <code>n=38</code>、OOD <code>n=10</code>；未见集分母为 <code>n=30/22/5</code>。C0 单独 arm 有 hard-negative 与 OOD 误报；不能把 C0_entity 的零误报写成整个系统的普遍保证。该试验可支持对特定 fixture 的确定性条件门禁评估，不能代替独立盲测或外部复现。</p>
+<h4 id="s4-2-3"><span class="h-no">4.2.3</span>M43 经授权的真实 SQLite 只读聚合（历史阶段）</h4>
+<p>同一历史报告描述通过 <code>DatabaseSync(readOnly:true)</code> 和 <code>PRAGMA query_only=ON</code> 对授权 SQLite 来源执行只读查询，观察 2,892 行，并验证文件 size/mtime 前后相同；只在内存生成聚合，不将原始业务正文写入报告。记录的摘要指标为：</p>
+<ul>
+<li>20 个真实查询：FTS Top‑5 any‑gold <code>0.95</code>；C0 Top‑5 any‑gold <code>1.00</code>；C0 citation precision <code>1.00</code>；gold 误拒 <code>0</code>。</li>
+<li>10 个构造 OOD 查询与 100 个 plausible sibling：误报从 <code>1.00</code> 降至 <code>0</code>。</li>
+<li>6 个通用中文查询收到 150 个 FTS hits，C0 拒绝 <code>0</code>。</li>
+</ul>
+<p>这些值来自单一授权来源、有限问题数和历史分支的实验报告；问题构造、gold 标注和 OOD 定义会影响分数。它们不是生产客户查询统计、行业基准或当前分支实测。</p>
+<h3 id="s4-3"><span class="h-no">4.3</span>RQ3：性能及可扩展性证据是否成熟？</h3>
+<h4 id="s4-3-1"><span class="h-no">4.3.1</span>合成账本规模基准</h4>
+<p>S0 基准在 Windows x64 / Node v24.14.0 下，按合成事件规模记录 20 次 Probe 延迟迭代。数据见 <code>s0-memory-brain-baseline.json</code>。</p>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="事件数 / Probe P50 / Probe P95 / Probe P99 / 重放时间 / Store 构建 / "><table><thead><tr><th scope="col" class="num">事件数</th><th scope="col" class="num">Probe P50</th><th scope="col" class="num">Probe P95</th><th scope="col" class="num">Probe P99</th><th scope="col" class="num">重放时间</th><th scope="col" class="num">Store 构建</th><th scope="col" class="num">冷 brief</th></tr></thead><tbody>
+<tr><td class="num">1,000</td><td class="num">0.309 ms</td><td class="num">0.556 ms</td><td class="num">5.725 ms</td><td class="num">24.13 ms</td><td class="num">137.744 ms</td><td class="num">447.503 ms</td></tr>
+<tr><td class="num">10,000</td><td class="num">3.141 ms</td><td class="num">8.234 ms</td><td class="num">28.981 ms</td><td class="num">123.113 ms</td><td class="num">1,127.453 ms</td><td class="num">1,643.512 ms</td></tr>
+<tr><td class="num">100,000</td><td class="num">45.747 ms</td><td class="num">56.457 ms</td><td class="num">364.414 ms</td><td class="num">1,278.883 ms</td><td class="num">17,505.252 ms</td><td class="num">16,084.524 ms</td></tr>
+</tbody></table></div></figure>
+<p>该表既显示 Probe 中位数随数据规模上升，也显示 100k 档 P99、store 构建和冷启动 brief 的成本。它是合成账本 Probe，不是知识问答端到端请求延迟。</p>
+<p>S0 词法检索小基准为 Recall@5 <code>2/6 = 0.3333</code>，其中 synonym/paraphrase 与 cross-language 样本未命中；样本只有 6 个。历史 S4 记录 hybrid RRF Recall@5 <code>1.0</code> 与 brief 字节数 108,839→1,840（98.31% 减少），但它也是特定冻结 fixture 与历史代码路径的结果，不能作为真实 token 成本或当前 M44 工作流节省量。S0 S4</p>
+<h4 id="s4-3-2"><span class="h-no">4.3.2</span>本地分布式 Probe 对照</h4>
+<p>M15 的 1,000 事件同语义基准中，每臂 2 个请求、12 轮热态测量。LOCAL projected P50 为 20.705 ms，SQLite 3.082 ms，BitChain 0.322 ms；distributed COMMITTED 52.36 ms、QUORUM 50.764 ms。复制 1,000 个事件到两个本机子进程并追平耗时 659.707 ms，副本目录 1,132,244 bytes。候选集合等价检查通过，但在该单机 stdio/IPC 设定中分布式协调比本地缓存慢；未观察到加速。分布式基准 <code>distributed-probe-benchmark.md</code></p>
+<p>这不是负面结果的隐藏项：其价值在于验证一致性、降级和候选等价路径，而非证明分布式性能收益。真实网络、机房分区和跨机生产 HA 均未验证。limitations</p>
+<h4 id="s4-3-3"><span class="h-no">4.3.3</span>M41 真实项目 brief 目标</h4>
+<p><code>.pm/tasks.json</code> 对 T‑271 的结果记录了六个真实项目样本：Graph freshness 均为 fresh，授权数据重摄入后派生索引 3,375 slices，6/6 generic query 有完整且 query‑relevant citations；但是 brief cold 为 603.92 ms，warm P50 475.65 ms、P95 510.63 ms，2/6 样本超过 500 ms。500 ms acceptance 未达；项目所有者在 2026‑12‑18 以具名人工例外关闭，不得改写为“性能达标”。记录同时明确当时仍有 5 项 high drift 与 security open findings，未声称审计清零。（见 <code>.pm/tasks.json</code> 的 T‑271 记录。）</p>
+<h3 id="s4-4"><span class="h-no">4.4</span>RQ4：真实业务试点验证了什么？</h3>
+<h4 id="s4-4-1"><span class="h-no">4.4.1</span>M32 只读/影子试点</h4>
+<p>M32 先基于经授权的单店匿名快照构造 64 个精确 lookup 案例和 3 个负例；可用字段限于商品名、规格、在售状态与采集时间，敏感标识符排除。基线定义</p>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="指标 / 记录结果 / 限定解释"><table><thead><tr><th scope="col">指标</th><th scope="col" class="num">记录结果</th><th scope="col">限定解释</th></tr></thead><tbody>
+<tr><td>匿名快照配对数</td><td class="num">195</td><td>单店、单快照日期；非全业务库。</td></tr>
+<tr><td>精确字段/采集时间匹配</td><td class="num">64/64</td><td>是有界字段回放匹配，不是开放式 QA accuracy。</td></tr>
+<tr><td>受控请求</td><td class="num">67（32 shadow + 35 controlled-readonly）</td><td>不是 67 个自然客户请求。</td></tr>
+<tr><td>返回状态</td><td class="num">64 answered、1 clarify、2 refused</td><td>三类合计 67。</td></tr>
+<tr><td>无依据回答监控事件</td><td class="num">0</td><td>试点监控值；非独立盲审、非零幻觉保证。</td></tr>
+<tr><td>stale/expired 拦截</td><td class="num">1</td><td>本次至少触发一次，不据此推算一般拦截率。</td></tr>
+<tr><td>写入尝试拦截 / 实际副作用</td><td class="num">1 / 0</td><td>受控只读边界有效；没有执行业务写入。</td></tr>
+<tr><td>工具失败</td><td class="num">0</td><td>仅限此次记录。</td></tr>
+<tr><td>回滚演练</td><td class="num">通过</td><td>验证版本停用、回退与稳定版本复核。</td></tr>
+<tr><td>SQLite 单查询延迟</td><td class="num">median 0.0055 ms；P95 0.1421 ms</td><td>数据库查询层，非端到端响应。</td></tr>
+</tbody></table></div></figure>
+<p>请求结果与范围见 <code>m32-t241-shadow-pilot.json</code>；数据库口径与限制见 <code>m32-ne-pilot-baseline.json</code>；汇总计数见 <code>m32-t241-shadow-pilot.json</code>。验收实现用 64 个匿名 SKU 别名和 3 个构造负例组成 67 项测试，见 <code>m32-ne-shadow-pilot.acceptance.ts</code>。试点批准范围明确排除客户可见输出、回复起草、生产 cutover、业务写入和外发。因此它证明的是一项有边界的本地安全/只读试验，而非生产部署或用户满意度。</p>
+<h4 id="s4-4-2"><span class="h-no">4.4.2</span>M22 会话使用价值</h4>
+<p>M22 记录了同一真实项目中的两个候选工作会话及两项有 Gate 凭证的任务，但没有对应的 session.started/session.stop_checked 账本事件；brief 注入轮数、误拦率、continue 次数、语言改动比例、人工收益标注均为“数据缺失”。M22 由项目所有者具名判定闭环，证据文件明确说明该关闭决定不是量化指标达标。M22 证据 关闭条件</p>
+<p><strong>因此，当前材料不能回答“用户平均节约多少时间”“用户更愿意持续使用吗”或“减少了多少返工”。</strong></p>
+<h3 id="s4-5"><span class="h-no">4.5</span>RQ5：当前分支工程质量与 M44 Go 能力如何？</h3>
+<h4 id="s4-5-1"><span class="h-no">4.5.1</span>M44 能力范围</h4>
+<p>M44 为 Go 提供保守的 L0/L1 包级结构和导入边；默认只对一个源码根下单个顶层 <code>go.mod</code> 建立确定范围，workspace、nested modules、条件构建或解析歧义保留为 unknown/degraded。Go 测试证据须使用固定绝对路径可执行文件、完整 <code>go test -json</code> 事件与完整 package/test 终态，skip/no-test/失败/畸形/截断不能通过。跨平台 T1 要求 <code>windows/amd64</code>、<code>linux/amd64</code>、<code>darwin/arm64</code> 各自的原生执行证据。ADR‑016</p>
+<p>M44 的仓库实现、测试、文档与 CI lane 已记录完成，但 ADR 明确真实 <code>af-harness</code> 目标项目 acceptance 为 pending；不能把 fixture/CI 线索升级为真实项目通过。ADR‑016</p>
+<h4 id="s4-5-2"><span class="h-no">4.5.2</span>当前 HEAD 本机复核</h4>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="检查 / 当前 HEAD 运行结果（2026‑12‑24，本机 Windows x64）"><table><thead><tr><th scope="col">检查</th><th scope="col">当前 HEAD 运行结果（2026‑12‑24，本机 Windows x64）</th></tr></thead><tbody>
+<tr><td><code>npm run typecheck</code></td><td>通过</td></tr>
+<tr><td><code>npm run build</code></td><td>通过</td></tr>
+<tr><td><code>npm run check-docs</code></td><td>通过</td></tr>
+<tr><td>Go 结构/适配器定向测试</td><td>17/17 通过，0 failed、0 skipped（4 个测试文件）</td></tr>
+<tr><td><code>npm test</code></td><td>3140 tests：3137 passed、3 failed、0 skipped</td></tr>
+<tr><td><code>node scripts/check-schema.ts</code></td><td>失败：<code>verify</code> schema 当前 SHA‑256 为 <code>d83f477…</code>，旧 pin 为 <code>aac866…</code></td></tr>
+<tr><td>当前 HEAD strict coverage</td><td>本次未生成新报告；不能以历史 coverage 代替</td></tr>
+</tbody></table></div></figure>
+<p>三个完整测试失败都落在 <code>verify</code> MCP schema pin 与当前 schema 不一致这一同一问题上：<code>verify</code> schema 已包含 <code>go_target</code> 与 <code>target_matrix_id</code>（<code>src/surface/tool-catalog.ts</code>），而 <code>scripts/check-schema.ts</code> 仍固定旧 hash（<code>scripts/check-schema.ts</code>）。失败测试包括 schema pin 直接检查及依赖该 pin 的回归断言。此处只报告观测到的具体差异，不在本报告中更新 pin 或修改源码。</p>
+<p>M44 有一份 2026‑12‑21 的历史完整质量报告：Node v24.14.0 / Windows x64，3125/3125 coverage tests 通过、0 失败/跳过，行/分支/函数覆盖率 97.76/88.24/97.04，source.stable=true，源码指纹 <code>5163c7…</code>。该报告早于 12‑22/12‑24 后续提交与当前 HEAD <code>87e0fb2</code>，所以只作为<strong>前一源码快照</strong>的质量证据，不证明当前 HEAD 全量通过。完整报告；测试与 coverage 计数见报告结果段。</p>
+<h4 id="s4-5-3"><span class="h-no">4.5.3</span>Python、客户端与宿主边界</h4>
+<p>Python 结构分析状态仍是 <code>supported-fixture-only</code> 且默认关闭；pytest 适配器与结构支持分开评价。2026‑12‑09 本机记录为 2,920/2,920 strict coverage tests 通过、0 skip，覆盖率 97.81/88.58/97.21，但该记录是历史质量快照，不是当前 HEAD 验收。Python 支持矩阵</p>
+<p>已验证的客户端集成以 ZCode 为主；其他客户端即使存在接入路径，也不自动等于 validated。宿主公开 session dispatch/API 缺失时，ANO fail-closed，不虚构真实会话派发。M29 blocker README 接管边界</p>
+<h2 id="s5" class="sec-h2"><span class="h-no">§ 5</span>讨论</h2>
+<h3 id="s5-1"><span class="h-no">5.1</span>技术贡献与可信点</h3>
+<ol>
+<li><strong>把完成状态和实际执行证据绑定。</strong> 与单纯的模型自评或“看起来完成了”不同，Gate 可要求外部进程执行结果、当前源码和结构快照匹配。这一机制是 ANO 最容易清楚界定、也最接近传统 CI/Gate 的部分。</li>
+<li><strong>把知识的“适用性”当成独立问题。</strong> 时间模式、scope、状态、来源 freshness、冲突和事实覆盖可以分开表达；检索准确率不再是唯一目标。</li>
+<li><strong>未知被当成可见状态，而不是静默补全。</strong> 结构分析和 Probe 的预算、解析歧义、数据过期与副本失败可以被表达为 unknown/degraded/partial。</li>
+<li><strong>把人类审批留在权限边界内。</strong> Gate 不自动等于发布批准，takeover 不自动等于宿主权限，也没有真实宿主 API 时不创建假派发证据。</li>
+<li><strong>允许在数据来源敏感时用只读/匿名汇总验证。</strong> M32 和 M43 的读路径边界有助于减小业务副作用与原始数据泄露面；但匿名汇总不能替代独立标注和真实用户反馈。</li>
+</ol>
+<h3 id="s5-2"><span class="h-no">5.2</span>需要谨慎解释的结果</h3>
+<ul>
+<li>M43 数据上 C0 让 OOD false positive 从 1.00 降到 0，说明明确条件门禁对<strong>该定义、该数据分布</strong>有效；由于查询数量仅 10 个 OOD、数据来源单一、报告来自历史分支，置信区间和跨域泛化仍未知。</li>
+<li>M32 的 0 条无依据回答事件来自监控字段，报告没有独立人工盲评，故不能称“准确率 100%”或“零幻觉”。</li>
+<li>检索延迟数字存在明显层级差异；例如 SQLite 单查 0.0055 ms 与 M41 brief P95 510.63 ms 并不矛盾，它们测的是不同链路、不同样本和不同工作量。</li>
+<li>BitChain/本地向量旁路或旧分支 Post‑RAG 的局部实验，不能直接证明当前分支使用相同后端、配置或模型。</li>
+<li>M41 的 6/6 citation 质量和 500 ms brief 门槛是不同判据；引用相关不代表延迟目标达标。</li>
+</ul>
+<h3 id="s5-3"><span class="h-no">5.3</span>证据治理本身仍需治理</h3>
+<p>本次核对暴露了研究对象版本边界的重要性：项目任务账本记录 M39–M43 完成，但 M43 实现/报告所在 commit 不在当前 M44 branch ancestor chain；M44 schema 的代码变化也先于 schema hash pin 更新。此外，当前 <code>README.md</code> 仍保留 M23 为最后产品里程碑的旧说明，与当前分支 M44 ADR/PROJECT 概览口径存在文档漂移。对此，严谨做法不是把所有记录合并成“当前已通过”，而是逐项绑定 commit、源码指纹、测试命令、输入集与报告，并标明权威口径。ANO 自己的验证系统也需要这套证据治理。</p>
+<h3 id="s5-4"><span class="h-no">5.4</span>对传统 RAG 的公平比较要求</h3>
+<p>当前项目证据不支持“ANO 比传统 RAG 快若干倍”或“总体准确率更高”的结论。公平比较至少应同时固定：语料快照、问题集、gold evidence 标注、模型版本、提示词、Token/证据预算、硬件、并发、冷热状态、输出判分者和延迟起止点；传统 RAG baseline 也应有同等来源治理或另设治理消融，避免把状态治理收益错记为向量索引收益。历史 M42 同语料实验符合部分条件，但样本和代码存档不足，尚不构成当前发布的可复现公开 benchmark。</p>
+<h2 id="s6" class="sec-h2"><span class="h-no">§ 6</span>威胁、限制与研究伦理</h2>
+<ol>
+<li><strong>分支/源码漂移：</strong>M39–M43 与 M44 的分支证据不能自动拼接；当前 HEAD 的 Go 变更仍有 schema pin 未同步问题。</li>
+<li><strong>样本规模：</strong>M32 67 次受控请求、M43 70/35 fixture 问集、20 个真实查询及 10 个构造 OOD 查询都不足以估计普遍用户错误率或跨行业泛化。</li>
+<li><strong>标签与指标设计：</strong>gold evidence、OOD、hard negative、citation precision 的定义由项目测试集和维护者确定；未报告独立盲标、一致性系数或预注册统计分析。</li>
+<li><strong>测试非生产：</strong>M32 明确非 customer-facing、非 production pilot；M15/M16 是单机子进程或 loopback TCP实验，不是物理多机生产 HA。</li>
+<li><strong>用户效益缺失：</strong>M22 会话时间、误拦、人工修改、用户满意度和 ROI 未测；M29 模型 token 成本与人工注意力也没有真实宿主账单/日志。</li>
+<li><strong>语言/平台范围：</strong>Go 的三目标原生测试证据要求尚未由本文当前环境完成；Linux/macOS 的当前本机运行没有执行。Python 真实项目结构验收也未完成。</li>
+<li><strong>宿主可见性：</strong>模型未调用 ANO 时，ANO 看不到其所有中间推理或生成；宿主工具级 hooks 不等于通用输出拦截，shell 写文件也可能在预防层外。</li>
+<li><strong>持久性与攻击者模型：</strong>Windows 掉电级持久性、同用户恶意进程路径替换及跨机文件系统协调不作保证。limitations</li>
+<li><strong>安全审计时效：</strong>M31 的 2026‑12‑10 离线清单曾记录高/中级 open findings；M44 T‑285 后续称其验收审计无未处理发现，但当前 2026‑12‑24 HEAD 未在本报告中重新运行完整 security audit。两者日期、范围与 finding 状态不能混算，本文不作当前“零安全发现”声明。M31 分诊</li>
+<li><strong>敏感业务数据：</strong>本文仅引用已有匿名聚合数字，不包含商品名称、真实标识符、用户身份、订单、对话、成本或供应商资料。业务来源只读快照和受控样本不得被写成客户案例或外发授权。</li>
+</ol>
+<h2 id="s7" class="sec-h2"><span class="h-no">§ 7</span>结论</h2>
+<p>ANO 的主要研究贡献在于将智能体项目协作中的<strong>持久状态、代码结构、检索证据和任务完成判定</strong>纳入一条可追溯的本地工程链。它并非单纯的向量数据库或传统 RAG UI：词法/向量检索可以作为召回通道，但系统设计重点在状态版本、来源与时间适用性、缺口/冲突报告，以及任务完成必须绑定实际测试与当前源码证据。</p>
+<p>现有证据分层后可得出以下结论：</p>
+<ul class="level-list">
+<li><span class="lvl-name">实现层面</span><p>当前主系统具备追加式账本、源码图、Probe、Gate、七工具 Surface、显式授权和受限语言适配器等工程能力；当前 M44 Go 包支持范围保守并明确降级未知布局。</p></li>
+<li><span class="lvl-name">实验层面</span><p>历史 M42/M43 结果显示，在特定合成语料和一组授权真实 SQLite 查询上，多路召回、确定性条件门禁与证据扩展产生了值得继续验证的收益；不能外推为通用 QA accuracy。</p></li>
+<li><span class="lvl-name">试点层面</span><p>M32 的只读/影子试点验证了有限字段精确匹配、澄清/拒绝、写入阻断与回滚演练；它不是生产或客户使用证据。</p></li>
+<li><span class="lvl-name">性能层面</span><p>既有测试提供了局部 Probe、索引、复制和 brief 数字，但链路与实验条件不同；分布式本机 IPC 实验未见提速，M41 500 ms brief 目标未达。</p></li>
+<li><span class="lvl-name">质量层面</span><p>当前 M44 HEAD 的 typecheck/build/docs check 与 Go focused suite 已通过；完整测试仍有 3 个 <code>verify</code> schema pin 相关失败，当前 HEAD 缺少新鲜完整 coverage 通过报告。因此，不应声称当前分支已完成最新全量质量矩阵。</p></li>
+<li><span class="lvl-name">用户价值层面</span><p>缺少足够真实会话级数据、用户反馈和同条件对照，不能声称平均节时、ROI、留存提升或相对传统 RAG 的整体优势。</p></li>
+</ul>
+<p>综上，ANO 可被定位为一个具有明确证据边界的本地 alpha/研究型工程系统，尤其适用于需要项目连续性、版本/来源治理、可审计任务完成和人工最终批准的工作流。下一阶段最重要的工作不是增加更强的宣传数字，而是修复当前 schema pin、在当前 HEAD 运行并存档完整矩阵、恢复 M39–M43 代码/fixture 的可追溯性，并通过预注册、授权、多轮、真实用户任务研究测量节时、纠错和信任成本。</p>
+<h2 id="s8" class="sec-h2"><span class="h-no">§ 8</span>后续研究设计建议</h2>
+<figure class="tbl"><div class="tbl-scroll" tabindex="0" role="region" aria-label="研究方向 / 建议设计 / 必报指标"><table><thead><tr><th scope="col">研究方向</th><th scope="col">建议设计</th><th scope="col">必报指标</th></tr></thead><tbody>
+<tr><td>当前 HEAD 可复现性</td><td>先修复 <code>verify</code> schema pin；固定当前 commit、运行环境、完整命令和证据 SHA；完整重跑 test/build/typecheck/coverage/docs/audits</td><td>source before/after fingerprint、test/skip/failure count、覆盖分母与百分比、审计 scope、输出报告 hash</td></tr>
+<tr><td>Post‑RAG vs RAG</td><td>将 M43 报告、脚本与固定数据集重新纳入当前版本；传统 BM25、BM25+vector、ANO C0/receipt/扩展分别消融；同模型、query、budget、设备</td><td>Recall@k、AllEvidence@k、citation precision、OOD FP、错误放行/错误拒绝、P50/P95/P99、token/cost</td></tr>
+<tr><td>用户工作流效果</td><td>在用户明确授权项目中做随机/交叉或匹配任务集对照，预先定义成功任务与人工修正标准，保留退出/拒绝记录</td><td>任务耗时、完成率、返工/错误率、误拦、人工接管、满意度、每任务模型与人工成本</td></tr>
+<tr><td>Go 跨平台支持</td><td>在真实具名目标 root 的受控副本中，为 Windows/Linux/macOS 分别生成 target-bound active-file proof 与原生 <code>go test</code> Gate evidence</td><td>三目标完整通过率、解析 unknown/degraded 比例、源/图一致性、失败/skip/no-test/truncation 覆盖</td></tr>
+<tr><td>生产可靠性</td><td>单独授权并设计故障模型；先本地 soak、备份/恢复，再有限发布；不从单机子进程推断多机 HA</td><td>可用性、RTO/RPO、恢复成功率、审计轨迹、掉电/分区/时钟故障、人工审批责任</td></tr>
+</tbody></table></div></figure>
+<h2 id="refs" class="sec-h2">参考资料与复核入口</h2>
+<h3 id="refs-current">当前工作树与契约</h3>
+<ol class="refs" style="counter-reset:ref 0">
+<li><code>README.md</code>：产品定位、工具与授权边界。</li>
+<li><code>docs/anchor-probe-integration.md</code>：AnchorProbe 的数据模型、架构与回答/任务边界。</li>
+<li><code>src/ledger/event.ts</code>：追加式事件类型、规范化与哈希链。</li>
+<li><code>src/memory/probe-contract.ts</code>、<code>src/memory/probe.ts</code>：时间/状态/证据/覆盖契约与有界 Probe。</li>
+<li><code>src/gate/verdict.ts</code>、<code>src/gate/verify.ts</code>：Gate 裁决与证据绑定。</li>
+<li><code>docs/distributed-probe.md</code>、<code>docs/evidence/distributed-probe-benchmark.md</code>：本地副本一致性与性能证据。</li>
+<li><code>docs/adr/ADR-015-dashboard-python-production-hardening.md</code>、<code>docs/evidence/m30-python-support-matrix.md</code>：Dashboard/Python 的范围与限制。</li>
+<li><code>docs/adr/ADR-016-go-language-pack.md</code>：Go 目标绑定证据与真实项目 pending 状态。</li>
+<li><code>docs/limitations.md</code>：跨语言、宿主、跨机、持久性和支持范围限制。</li>
+</ol>
+<h3 id="refs-history">历史阶段与受控试点</h3>
+<ol class="refs" style="counter-reset:ref 9">
+<li><code>.pm/tasks.json</code>：T‑271 真实项目六样本及性能结果；T‑283–T‑285 M44 状态与验收记录。</li>
+<li><code>docs/evidence/m32-ne-pilot-baseline.json</code>、<code>docs/evidence/m32-t241-shadow-pilot.json</code>：匿名只读/影子试点范围、字段、请求计数与回滚演练。</li>
+<li><code>docs/evidence/m22-real-project-loop.md</code>：真实会话指标缺失与具名人工闭环口径。</li>
+<li><code>docs/evidence/s0-memory-brain-baseline.json</code>、<code>docs/evidence/s4-memory-brain-verification.json</code>：历史合成基准与演进记录。</li>
+<li>Git commit <code>4c5e51a</code>：<code>docs/evidence/m42-evidence-retrieval.md</code> 与 <code>docs/evidence/m43-post-rag-acceptance.md</code>，M39–M43 历史实现/测量来源；<strong>不在当前 HEAD 祖先链，需合入或重放后才能称为当前分支可复现材料</strong>。</li>
+<li><code>.pm/quality-runs/quality-20261221-132606-960-0000.json</code>：M44 前一源码快照的完整 coverage 证据，不得代替 2026‑12‑24 当前 HEAD 新鲜矩阵。</li>
+</ol>
+      </article>
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <p class="foot-kicker">Agent Nihil Obstat（ANO）</p>
+      <p class="foot-note">本地 alpha · 非生产发布版本 · MIT License · 研究报告快照 M44 / 87e0fb2 · 2026-12-24</p>
+    </div>
+    <nav class="foot-links" aria-label="页脚导航">
+      <a href="index.html">首页</a>
+      <a href="assets/ano-system-research-report.pdf">下载 PDF</a>
+      <a href="https://github.com/happy520ai/agent-nihil-obstat" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="#top">回到顶部 ↑</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var bar = document.getElementById('progressBar');
+  function onScroll() {
+    if (!bar) return;
+    var h = root.scrollHeight - window.innerHeight;
+    bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  var links = [].slice.call(document.querySelectorAll('.toc a[href^="#"]'));
+  var heads = [].slice.call(document.querySelectorAll('.prose h2[id], .prose h3[id]'));
+  function setActive(id) {
+    links.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('active', on);
+      if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
+    });
+  }
+  if ('IntersectionObserver' in window && heads.length) {
+    var visible = {};
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+      var current = null;
+      for (var i = 0; i < heads.length; i++) { if (visible[heads[i].id]) { current = heads[i].id; break; } }
+      if (!current) {
+        var y = window.scrollY + 130;
+        for (var j = 0; j < heads.length; j++) { if (heads[j].getBoundingClientRect().top + window.scrollY <= y) current = heads[j].id; }
+      }
+      if (current) setActive(current);
+    }, { rootMargin: '-88px 0px -62% 0px', threshold: 0 });
+    heads.forEach(function (h) { io.observe(h); });
+  }
+
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    var id = a.getAttribute('href').slice(1);
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return;
+    ev.preventDefault();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (history.replaceState) history.replaceState(null, '', '#' + id);
+    var d = a.closest('details');
+    if (d) d.open = false;
+    setActive(id);
+  });
+})();
+</script>
+</body>
+</html>
