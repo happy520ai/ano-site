@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Agent Nihil Obstat (ANO) — 让证据裁决 Agent 的工作</title>
-<meta name="description" content="ANO 是面向 AI 编程智能体的本地任务与发布裁决工具：用追加式账本、源码指纹、代码结构图和外部测试证据裁决任务与发布，并以 Post-RAG v1 知识脑统一管理业务知识、记忆与能力资产。">
+<meta name="description" content="ANO 在本地核对 AI 编程助手改了哪些文件、哪些测试真的跑过，以及结果对应哪版代码。查看可复现案例，下载 GitHub v0.1.0 公开预览版。">
 <meta name="theme-color" content="#f2ede1">
 <link rel="canonical" href="https://ano.cmd.gd/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Agent Nihil Obstat (ANO) — 让证据裁决 Agent 的工作">
-<meta property="og:description" content="证据绑定的任务与发布裁决，加上 Post-RAG v1 知识脑：业务知识、记忆与能力资产统一纳入 7 个 MCP 工具。本地 alpha，MIT License。">
+<meta property="og:description" content="测试跑完，代码又变了？ANO 依据源码、依赖图和执行记录判断任务能否验收。v0.1.0 公开预览版已在 GitHub 发布，支持单模块 Go 分析和可选的只读影子观察。">
 <meta property="og:url" content="https://ano.cmd.gd/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23f2ede1'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23a12c26' stroke-width='3'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' font-weight='700' fill='%23a12c26'%3EA%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.classList.add('js');</script>
@@ -134,16 +134,18 @@ section.block{padding:clamp(58px,8vw,102px) 0;border-bottom:1px solid var(--rule
 
 /* ledger */
 .ledger{border:1px solid var(--ink);background:var(--paper);box-shadow:7px 7px 0 var(--paper-3)}
-.ledger-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);border-top:1px solid var(--rule);transition:background .18s var(--ease)}
-.ledger-row:not(.head):hover{background:rgba(161,44,38,.04)}
-.ledger-row:first-child{border-top:0}
-.ledger-row.head{background:var(--ink);color:var(--paper);font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
-.ledger-row>div{padding:16px clamp(14px,2.4vw,26px)}
-.ledger-row>div+div{border-left:1px solid var(--rule)}
-.ledger-row.head>div+div{border-left-color:rgba(242,237,225,.25)}
-.claim{font-family:var(--font-mono);font-size:14px;color:var(--ink);display:flex;gap:10px;align-items:baseline}
-.claim::before{content:"“";font-family:var(--font-display);font-size:22px;line-height:1;color:var(--stamp)}
-.ledger-row .ask{color:var(--ink-soft);font-size:.98rem}
+.case+.case{border-top:1px solid var(--rule-strong)}
+.case summary{display:grid;grid-template-columns:minmax(0,1fr) auto 1.1em;align-items:center;gap:18px;padding:20px 26px;cursor:pointer;font-weight:600;list-style:none}
+.case summary::-webkit-details-marker{display:none}
+.case summary:hover,.case[open] summary{background:var(--paper-2)}
+.case summary::after{content:"";width:9px;height:9px;justify-self:center;border:solid var(--ink);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .15s var(--ease)}
+.case[open] summary::after{transform:rotate(225deg)}
+.case summary b{color:var(--stamp);font:600 14px/1.5 var(--font-mono)}
+.case summary .passed{color:var(--seal)}
+.case-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding:20px 26px;font-size:.96rem;color:var(--ink-soft)}
+.case-body p{margin:0;max-width:42em}
+.case-body code{font-family:var(--font-mono);overflow-wrap:anywhere}
+.case-body a{font-size:14px;font-weight:600;padding-block:5px}
 .note{margin:28px 0 0;padding:18px 22px;border:1px dashed var(--rule-strong);background:rgba(255,255,255,.28);display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;max-width:56em}
 .note .latin{font-family:var(--font-display);font-style:italic;font-weight:700;font-size:1.22rem;color:var(--seal);white-space:nowrap}
 .note p{margin:0;color:var(--ink-soft);font-size:.96rem;line-height:1.75}
@@ -236,10 +238,21 @@ section.block{padding:clamp(58px,8vw,102px) 0;border-bottom:1px solid var(--rule
 .brain-cell p{margin:0;color:var(--ink-soft);font-size:.94rem;line-height:1.72}
 .brain-cell code{font-family:var(--font-mono);font-size:.9em;background:rgba(27,26,22,.075);padding:1px 5px;border-radius:2px;overflow-wrap:anywhere}
 .brain-chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:22px;padding:16px 20px;border:1px dashed var(--rule-strong);background:rgba(255,255,255,.28);font-family:var(--font-mono);font-size:12.5px;letter-spacing:.02em;color:var(--ink-soft)}
-.brain-chain span{white-space:nowrap}
-.brain-chain i{font-style:normal;color:var(--stamp)}
+.brain-chain a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.brain-chain span,.brain-chain code{overflow-wrap:anywhere}
 
 /* quickstart */
+.package-info{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 26px;padding:22px;border:1px solid var(--rule-strong);background:var(--paper-2);margin-bottom:24px}
+.package-info>div+div{flex:1 1 26rem;min-width:0}
+.package-info p{margin:0;font-size:16px}
+.package-info .digest{margin-top:10px;font-size:14px;color:var(--ink-faint)}
+.package-info code,.quick-notes code,.brain-chain code{font-family:var(--font-mono);overflow-wrap:anywhere}
+.report-points a{color:var(--ember)}
+.report-points a:hover,.tools-card a:hover{color:var(--dark-ink)}
+.quick-grid,.quick-grid>*{min-width:0}
+.code-card pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.code-card code{font-family:inherit}
+.code-card .p{user-select:none}
 .quick-grid{display:grid;gap:16px}
 .code-card{border:1px solid var(--ink);background:var(--dark);color:var(--dark-ink);overflow:hidden;box-shadow:7px 7px 0 var(--paper-3)}
 .code-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px;border-bottom:1px solid rgba(242,237,225,.16)}
@@ -336,8 +349,13 @@ pre .p{color:var(--ember)}
   .facts-note{border-top:1px solid var(--rule)}
   .sec-head{grid-template-columns:1fr;gap:4px;margin-bottom:26px}
   .sec-index{padding-top:0}
-  .ledger-row{grid-template-columns:1fr}
-  .ledger-row>div+div{border-left:0;border-top:1px dashed var(--rule)}
+  .case summary{grid-template-columns:1fr auto;padding:15px 16px;gap:5px 14px}
+  .case summary b{grid-row:2}
+  .case summary::after{grid-row:1/3;grid-column:2}
+  .case-body{grid-template-columns:1fr;gap:10px;padding:16px}
+  .note{grid-template-columns:1fr;gap:8px}
+  .code-bar span{letter-spacing:.04em}
+  .copy-btn{flex-shrink:0}
   .caps{grid-template-columns:1fr}
   .cap.lead{grid-column:auto}
   .flow{grid-template-columns:1fr}
@@ -366,11 +384,11 @@ pre .p{color:var(--ember)}
       <b>ANO</b><span>Agent Nihil Obstat</span>
     </a>
     <nav class="nav" aria-label="主导航">
-      <a href="#why" data-spy>为什么</a>
+      <a href="#why" data-spy>验收案例</a>
       <a href="#report" data-spy class="nav-report">研究报告</a>
       <a href="#capabilities" data-spy>核心能力</a>
       <a href="#how" data-spy class="nav-opt">裁决流程</a>
-      <a href="#brain" data-spy class="nav-opt">知识脑</a>
+      <a href="#brain" data-spy class="nav-opt">项目记忆</a>
       <a href="#quickstart" data-spy class="nav-opt">快速开始</a>
       <a href="#boundaries" data-spy class="nav-opt">边界</a>
       <a class="gh" href="https://github.com/happy520ai/agent-nihil-obstat" target="_blank" rel="noopener">GitHub ↗</a>
@@ -383,28 +401,24 @@ pre .p{color:var(--ember)}
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">AGENT NIHIL OBSTAT · 本地 ALPHA · 证据绑定</p>
+        <p class="eyebrow">AGENT NIHIL OBSTAT · v0.1.0 公开预览版</p>
         <h1 id="hero-title">让证据裁决 Agent 的工作，而不是让 Agent <em>自己宣布成功</em>。</h1>
-        <p class="hero-lead">ANO 是一个面向 AI 编程智能体的本地任务与发布裁决工具，也是一座证据绑定的项目知识脑。它用追加式账本、源码指纹、代码结构和外部测试证据裁决任务与发布，并把业务知识、记忆与能力资产收进同一套 7 工具入口。</p>
+        <p class="hero-lead">测试跑完了，代码却又改了一行。这份报告还能用于验收吗？ANO 在本地核对源码版本、依赖关系和实际测试记录，告诉你哪些任务可以通过，哪些还需要补测。</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="report.html">阅读研究报告 <span aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="https://github.com/happy520ai/agent-nihil-obstat" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-            查看源码
-          </a>
+          <a class="btn btn-primary" href="https://github.com/happy520ai/agent-nihil-obstat/releases/tag/v0.1.0" target="_blank" rel="noopener">获取 v0.1.0 <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-ghost" href="#cases">看验收案例</a>
           <a class="btn-link" href="#quickstart">快速开始 ↓</a>
         </div>
         <ul class="hero-meta" aria-label="项目状态">
-          <li class="warn">本地 alpha · 非生产发布</li>
+          <li class="warn">GitHub 预发布</li>
           <li>Node.js ≥ 22.18</li>
-          <li>MCP 7 工具 · 全脑合一</li>
-          <li>知识脑 · Post-RAG v1</li>
+          <li>7 个 MCP 工具</li>
           <li>MIT License</li>
         </ul>
       </div>
       <div class="hero-art">
         <div class="hero-doc">
-          <div class="doc-top"><span>CASE FILE · ANO</span><span>M44 · 2026-12-24</span></div>
+          <div class="doc-top"><span>CASE FILE · ANO</span><span>v0.1.0 · 2026-12-29</span></div>
           <div class="doc-seal">
             <svg class="seal" viewBox="0 0 220 220" role="img" aria-label="ANO 印章：AGENT NIHIL OBSTAT，查无妨碍">
               <defs>
@@ -427,59 +441,57 @@ pre .p{color:var(--ember)}
               <text x="110" y="143" text-anchor="middle" font-family="Georgia, 'Songti SC', SimSun, serif" font-size="14" fill="currentColor">查 无 妨 碍</text>
             </svg>
           </div>
-          <div class="doc-foot"><span>EVIDENCE-BOUND VERDICT</span><span>LOCAL ALPHA</span></div>
+          <div class="doc-foot"><span>EVIDENCE-BOUND VERDICT</span><span>PRE-RELEASE</span></div>
         </div>
         <p class="doc-stamp">NIHIL OBSTAT · 查无妨碍</p>
       </div>
     </div>
-    <div class="hero-facts" aria-label="受控只读试点数据卡">
+    <div class="hero-facts" aria-label="公开预览版概览">
       <div class="wrap">
-        <div class="fact"><b>67</b><span>受控只读请求</span></div>
-        <div class="fact"><b>0</b><span>无依据回答监控事件</span></div>
-        <div class="fact"><b>64/64</b><span>精确别名回放匹配</span></div>
-        <div class="fact"><b>1 → 0</b><span>写入拦截 / 实际副作用</span></div>
-        <p class="facts-note">匿名业务快照 · 本地 shadow / controlled-readonly · 非客户面对、非生产部署。详见研究报告 <a href="report.html#s4-4-1">§4.4.1</a>。</p>
+        <div class="fact"><b>v0.1.0</b><span>GitHub 预发布</span></div>
+        <div class="fact"><b>7</b><span>MCP 工具</span></div>
+        <div class="fact"><b>3</b><span>Go T1 原生目标</span></div>
+        <div class="fact"><b>3 / 3</b><span>选定验收用例通过</span></div>
+        <p class="facts-note"><span>公开源码 <a href="https://github.com/happy520ai/agent-nihil-obstat/tree/v0.1.0">ff8e54f</a>。所选测试含两次预期拦截，<a href="#cases">查看依据</a>。</span></p>
       </div>
     </div>
   </section>
 
-  <!-- 01 WHY -->
+  <!-- 01 VERDICTS -->
   <section class="block" id="why" aria-labelledby="why-title">
-    <div class="wrap">
+    <div class="wrap" id="cases">
       <div class="sec-head reveal">
-        <span class="sec-index">§ 01 — 为什么</span>
+        <span class="sec-index">§ 01 — 验收案例</span>
         <div>
-          <h2 id="why-title">Agent 可以描述自己做了什么，<br>但自然语言总结不能替代验收。</h2>
-          <p class="sec-intro">当“完成”“通过”“可以发布”只是模型说出的一句话，真正的问题不是它说得像不像，而是它有没有与当前状态绑定的证据。</p>
+          <h2 id="why-title">同一句“测试跑完了”，<br>为什么只有一次能通过？</h2>
+          <p class="sec-intro">下面是 v0.1.0 的三项集成测试记录。展开查看每次的判断依据，以及对应的源码断言。</p>
         </div>
       </div>
 
-      <div class="ledger reveal" role="table" aria-label="Agent 的声明与 ANO 关注的问题">
-        <div class="ledger-row head" role="row">
-          <div role="columnheader">Agent 的声明</div>
-          <div role="columnheader">ANO 关注的问题</div>
-        </div>
-        <div class="ledger-row" role="row">
-          <div role="cell"><span class="claim">任务完成了</span></div>
-          <div class="ask" role="cell">是否有与当前源码匹配的测试和执行证据？</div>
-        </div>
-        <div class="ledger-row" role="row">
-          <div role="cell"><span class="claim">测试通过了</span></div>
-          <div class="ask" role="cell">测试是否真的执行？是否存在失败、跳过或源码漂移？</div>
-        </div>
-        <div class="ledger-row" role="row">
-          <div role="cell"><span class="claim">可以发布了</span></div>
-          <div class="ask" role="cell">是否绑定真实制品哈希、满足 Readiness 条件并获得人工批准？</div>
-        </div>
-        <div class="ledger-row" role="row">
-          <div role="cell"><span class="claim">我记得之前的工作</span></div>
-          <div class="ask" role="cell">是否有显式保存、可检索的历史记录，而不是临时对话印象？</div>
-        </div>
-        <div class="ledger-row" role="row">
-          <div role="cell"><span class="claim">知识库里查过了</span></div>
-          <div class="ask" role="cell">检索是否来自显式摄入的只读来源，带有条件门禁、覆盖收据与可复核的分面？</div>
-        </div>
+      <div class="ledger reveal">
+        <details class="case" open>
+          <summary><span>测试运行时，另一个助手改了源码</span><b>拦截 · blocked</b></summary>
+          <div class="case-body">
+            <p>测试给 <code>src/alpha.ts</code> 追加了一行。执行结束时，源码指纹和开始时不再一致，状态变为 <code>stale</code>。即使按基础级别 T0 验收，也要针对新版本重跑。</p>
+            <a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/test/integration/verify-tier-surface.test.ts#L83-L96">看源码变化断言 ↗</a>
+          </div>
+        </details>
+        <details class="case">
+          <summary><span>条件没变，重复发起同一次验收</span><b class="passed">通过 · done</b></summary>
+          <div class="case-body">
+            <p>首次验收实际运行了测试。再次发出相同请求，返回的是原证据编号。测试留下的标记文件已被移除，重试没有重新生成它，说明命令没有重复执行。</p>
+            <a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/test/integration/cli.test.ts#L162-L184">看重试断言 ↗</a>
+          </div>
+        </details>
+        <details class="case">
+          <summary><span>测试已经执行，但断言失败</span><b>拦截 · blocked</b></summary>
+          <div class="case-body">
+            <p>执行记录包含一次失败的断言。ANO 保留证据编号和失败原因，但不会把任务标为完成。判断结果要看 <code>verdict.status</code>，不能只看命令是否返回。</p>
+            <a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/test/integration/verify-tier-surface.test.ts#L98-L110">看失败断言 ↗</a>
+          </div>
+        </details>
       </div>
+      <p class="alpha-note reveal">本地复现 · Windows x64 / Node.js 24.14.0。三项测试均符合预期，其中两项专门验证错误能否被拦下。<a href="#quickstart">复现这三项测试 ↓</a></p>
 
       <div class="note reveal">
         <span class="latin">Nihil Obstat</span>
@@ -493,13 +505,13 @@ pre .p{color:var(--ember)}
     <div class="wrap">
       <div class="report-grid">
         <div class="report-copy reveal">
-          <span class="sec-index">§ 02 — 研究报告</span>
-          <h2 id="report-title">把整个系统摊开，<br>连边界一起写清楚。</h2>
-          <p class="sec-intro">2026-12-24 工程研究报告：综合当前分支实现、历史检索实验、受控只读试点与工程质量记录，逐项标注样本、日期与适用范围。</p>
+          <span class="sec-index">§ 02 — 研究报告 · 历史快照</span>
+          <h2 id="report-title">哪些结果测过，<br>哪些问题还没回答？</h2>
+          <p class="sec-intro">这份报告记录的是 2026-12-24 的 M44 工程快照。它包含独立分支的知识检索研究，不能当作 v0.1.0 的功能清单或验收报告。</p>
           <ul class="report-points">
-            <li><b>8 个章节</b>　从系统架构、研究方法到结果、讨论与后续研究设计</li>
-            <li><b>证据分层</b>　实现证据 / 合成实验 / 真实来源受控测试 / 真实使用效果</li>
-            <li><b>明确未测</b>　不把未测写成 0，不把历史分支结果写成当前 HEAD 通过</li>
+            <li><b>67 次请求</b>　单店匿名快照上的本地只读试点，64 次回答、1 次澄清、2 次拒绝。</li>
+            <li><b>64 / 64</b>　精确别名的回放结果与快照字段及采集时间匹配，不代表开放式问答准确率。</li>
+            <li><b>1 次写入被拦截</b>　未产生业务写入。监控未记录无依据回答，不构成普遍保证。<a href="report.html#s4-4-1">核对试点范围 §4.4.1</a></li>
           </ul>
           <div class="hero-actions">
             <a class="btn btn-paper" href="report.html">阅读全文 <span aria-hidden="true">→</span></a>
@@ -528,8 +540,8 @@ pre .p{color:var(--ember)}
       <div class="sec-head reveal">
         <span class="sec-index">§ 03 — 核心能力</span>
         <div>
-          <h2 id="cap-title">把任务、记忆、知识、能力资产与审计<br>放进同一条证据链。</h2>
-          <p class="sec-intro">默认数据保存在本地；MCP 保持 7 个意图工具，从任务裁决到业务知识脑统一入口，而不是把复杂度推给调用方。</p>
+          <h2 id="cap-title">v0.1.0 增加了哪些能力？</h2>
+          <p class="sec-intro">这个版本加入了单模块 Go 分析、合成回放和只读影子观察。后两项默认关闭，只评估建议，不替你执行任务。<a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/CHANGELOG.md">查看版本记录 ↗</a></p>
         </div>
       </div>
 
@@ -549,7 +561,7 @@ pre .p{color:var(--ember)}
               <span class="cap-num">02 / 账本</span>
             </div>
             <h3>追加式账本</h3>
-            <p>保存任务、记忆、验收和审计历史，支持完整性检查、恢复、视图重建与视图检查点自动落盘的秒级热启动。</p>
+            <p>任务、决策、验收和审计历史按顺序追加。可以回放事件、检查完整性，并从账本重建本地视图。</p>
           </article>
           <article class="cap reveal">
             <div class="cap-top">
@@ -557,7 +569,7 @@ pre .p{color:var(--ember)}
               <span class="cap-num">03 / 源码</span>
             </div>
             <h3>源码与结构分析</h3>
-            <p>计算确定性源码指纹，提供 TypeScript / JavaScript 静态结构图、影响范围和新鲜度检查。</p>
+            <p>给源码计算指纹，检查 TypeScript / JavaScript 的依赖和影响范围。代码变化后，旧结果不能直接代表新版本。</p>
           </article>
           <article class="cap reveal">
             <div class="cap-top">
@@ -570,26 +582,26 @@ pre .p{color:var(--ember)}
           <article class="cap reveal">
             <div class="cap-top">
               <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="12" cy="19" r="2.2"/><path d="M7.8 10.6l2.4-3.7M14 6.5l2.5 3.6M16.4 13.5l-2.4 3.6M9.5 16.8l-2-3.4"/></svg>
-              <span class="cap-num">05 / 记忆脑</span>
+              <span class="cap-num">05 / 版本追溯</span>
             </div>
-            <h3>轻量记忆脑（S0–S4）</h3>
-            <p>PROPOSAL 草稿区（TTL）与 quarantined 隔离区；源文件指纹联动 stale 标记与 CURRENT_FACT 硬阻断；FTS5 + 结构图 + 向量三路 RRF 融合；brief / recall 先给索引卡片，正文按需懒加载。</p>
+            <h3>追溯项目决定</h3>
+            <p>用 <code>note</code> 记录决策和来源，用 <code>recall</code> 找回版本与有效期。发生冲突时，先检查哪一条证据仍然有效。</p>
           </article>
           <article class="cap reveal">
             <div class="cap-top">
               <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg>
-              <span class="cap-num">06 / 知识脑</span>
+              <span class="cap-num">06 / Go · M44</span>
             </div>
-            <h3>业务知识脑 · Post-RAG v1</h3>
-            <p>显式只读摄入 <code>sqlite://</code>、<code>docs://</code>、<code>http://</code>；持久化增量索引（BM25F + 精确分面 + provenance）；C0 冲突门禁、TaxonomyMap、CoverageReceipt 与证据 judge 有界多跳；向量旁路懒加载，失败显式降级。</p>
+            <h3>单模块 Go 分析</h3>
+            <p>按运行目标识别顶层 <code>go.mod</code> 下的包和导入关系。严格验收需要三种目标平台各自的原生测试证据。<a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/docs/structure-intelligence.md#L10-L19">结构分析范围 ↗</a></p>
           </article>
           <article class="cap reveal">
             <div class="cap-top">
               <svg class="cap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>
-              <span class="cap-num">07 / 能力资产</span>
+              <span class="cap-num">07 / 回放与观察</span>
             </div>
-            <h3>全资产统一纳管</h3>
-            <p>六域能力目录（memory / business / skills / tools / mcp / plugins）；自动发现宿主 MCP、Skill、Plugin、Tool 的脱敏元数据与指纹；<code>track(kind=capability)</code> 提供 list / load / sync / recall，load 不执行资产。</p>
+            <h3>先回放，再只读观察</h3>
+            <p>M45 用合成样本对比候选建议，出现回退就不采用。M46 的只读观察由宿主显式开启，不改工具响应和验收结果。<a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/docs/evolution.md">试点说明 ↗</a></p>
           </article>
           <article class="cap reveal">
             <div class="cap-top">
@@ -605,22 +617,22 @@ pre .p{color:var(--ember)}
               <span class="cap-num">09 / 审计</span>
             </div>
             <h3>本地审计</h3>
-            <p>提供漂移、安全、许可证、依赖与治理检查，把问题留在本地证据里，而不是留在语气里。</p>
+            <p>检查项目漂移、安全、许可证、依赖与治理。审计结果保留可复查的位置和指纹。</p>
           </article>
         </div>
 
         <aside class="tools-card reveal" aria-label="七个 MCP 意图工具">
-          <h3>MCP · 恰好 7 个工具 · 全脑合一</h3>
+          <h3>MCP · 7 个工具</h3>
           <ul class="tool-list">
-            <li><span>brief</span><small>视图恢复 · 索引卡片</small></li>
+            <li><span>brief</span><small>恢复任务与项目上下文</small></li>
             <li><span>explore</span><small>符号与影响范围</small></li>
-            <li><span>recall</span><small>记忆 / 知识 / 资产混合召回</small></li>
-            <li><span>track</span><small>任务 · 接入 · 能力目录</small></li>
-            <li><span>note</span><small>记录决策与坑</small></li>
+            <li><span>recall</span><small>查询记忆和接入的历史</small></li>
+            <li><span>track</span><small>管理任务与项目接入</small></li>
+            <li><span>note</span><small>记录决策和经验</small></li>
             <li><span>verify</span><small>采集证据并裁决</small></li>
             <li><span>audit</span><small>漂移 / 安全 / 依赖</small></li>
           </ul>
-          <p class="foot">CLI 另提供 <code>ui</code>、<code>doctor</code>、<code>connect</code>、<code>takeover</code>、<code>setup</code> 等入口。<code>track(kind=capability)</code> 支持 list / load / sync / recall。</p>
+          <p class="foot">CLI 另提供 <code>ui</code>、<code>doctor</code>、<code>connect</code>、<code>takeover</code>、<code>setup</code> 等入口。<a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/docs/usage.md">查看用法 ↗</a></p>
         </aside>
       </div>
     </div>
@@ -641,7 +653,7 @@ pre .p{color:var(--ember)}
         <div class="flow-step">
           <span class="step-no">STEP 01</span>
           <h3>工作与证据</h3>
-          <p>Agent 的任务陈述、源码变更、真实执行的测试与外部证据，连同显式摄入的业务知识进入记录。</p>
+          <p>开发者声明任务涉及的文件，指定测试命令。ANO 记录执行结果及其对应的代码版本。</p>
         </div>
         <div class="flow-step">
           <span class="step-no">STEP 02</span>
@@ -664,7 +676,7 @@ pre .p{color:var(--ember)}
         <div class="gate-fields">
           <p class="label">GATE EVIDENCE · 示意</p>
           <dl>
-            <div><dt>task</dt><dd>T-271 · 任务完成裁决</dd></div>
+            <div><dt>task</dt><dd>任务标识与声明文件</dd></div>
             <div><dt>evidence_id</dt><dd>由 verify 采集并记录，任务完成时引用</dd></div>
             <div><dt>source_fingerprint</dt><dd>当前源码 SHA-256，变更后旧证据失效</dd></div>
             <div><dt>graph_revision</dt><dd>结构图 fresh 且与当前源码一致</dd></div>
@@ -679,43 +691,40 @@ pre .p{color:var(--ember)}
     </div>
   </section>
 
-  <!-- 05 BRAIN -->
+  <!-- 05 MEMORY -->
   <section class="block" id="brain" aria-labelledby="brain-title">
     <div class="wrap">
       <div class="sec-head reveal">
-        <span class="sec-index">§ 05 — 知识脑</span>
+        <span class="sec-index">§ 05 — 项目记忆</span>
         <div>
-          <h2 id="brain-title">不是把文档丢进向量库，<br>而是把检索做成证据过程。</h2>
-          <p class="sec-intro">M39–M43 把业务知识、记忆与能力资产并入同一座脑库：显式只读摄入、证据优先检索、冲突门禁与可解释的降级。</p>
+          <h2 id="brain-title">旧记录和新文档不一致，<br>该相信哪一份？</h2>
+          <p class="sec-intro">以 DSH 客户端身份为例。11 月 22 日的项目记录写着“尚未确认”，次日的修订明确指向 DeepSeek Harness。改变证据条件，看看 ANO 怎样处理同一个问题。</p>
         </div>
       </div>
 
       <div class="brain-grid reveal">
         <article class="brain-cell">
-          <span class="brain-tag">INGEST · 显式只读摄入</span>
-          <h3>先声明来源，再谈索引</h3>
-          <p><code>track(kind=capability, operation=sync)</code> 只对显式 <code>sources</code> 做只读切片：<code>sqlite://</code> 必须只读且仅允许单条 SELECT / WITH；<code>docs://</code> 支持根目录内 UTF-8 文本；<code>http://</code> 默认仅 loopback，公网需逐源显式允许。PDF / Word / Excel 返回 <code>unsupported</code>，不会伪装已索引。</p>
+          <span class="brain-tag">NEEDS_REVIEW · 需要复核</span>
+          <h3>新版本替代了旧记录</h3>
+          <p>版本次序清楚，旧记录不再代表现状。但新材料是否足以支持完整结论，仍需人工核对。确认工具身份也不等于验证了接入。</p>
         </article>
         <article class="brain-cell">
-          <span class="brain-tag">RETRIEVE · 证据优先</span>
-          <h3>多路召回，带着收据返回</h3>
-          <p>持久化增量索引提供多字段 BM25F 与精确分面（分类 / 平台 / 地区 / 型号 / 关系 ID / 状态 / as_of）；<code>recall(capability_hybrid=true)</code> 对六域候选做 lexical / structure / vector RRF。响应附 <code>condition_rejections</code> 与 <code>coverage_receipt</code>，<code>taxonomy_map=true</code> 返回仅元数据导航聚合。</p>
+          <span class="brain-tag">REFUSE · 同版冲突</span>
+          <h3>两份材料被设为同一版本</h3>
+          <p>这是合成对照。两条相互矛盾的记录都声称有效，程序无法据此判断哪条优先，因此拒绝给出确定答案。</p>
         </article>
         <article class="brain-cell">
-          <span class="brain-tag">GUARD · 门禁与降级</span>
-          <h3>该拒绝时拒绝，该降级时降级</h3>
-          <p>C0 显式型号 / 渠道 / 地区冲突门禁不可从 Surface 关闭，同源 active <code>related_ids</code> 最多一跳扩展。向量旁路默认关闭，仅显式 <code>vector_enabled=true</code> 时尝试本机 Ollama <code>bge-m3</code>；不可用则 <code>vector_degraded=true</code>，BM25F 词法召回继续。brief 不接触 vector sidecar。</p>
+          <span class="brain-tag">REFUSE · 缺少证据</span>
+          <h3>没有提供任何记录</h3>
+          <p>找不到支持当前事实的来源，系统返回 <code>missing_evidence</code>。先补充可核对的证据，再判断这条说法。</p>
         </article>
       </div>
 
-      <div class="brain-chain reveal" aria-label="知识脑证据链">
-        <span>显式来源</span><i aria-hidden="true">→</i>
-        <span>只读切片 · 来源指纹</span><i aria-hidden="true">→</i>
-        <span>BM25F + 分面 + RRF</span><i aria-hidden="true">→</i>
-        <span>C0 门禁 · 证据 judge</span><i aria-hidden="true">→</i>
-        <span>CoverageReceipt 可复核</span>
+      <div class="brain-chain reveal" aria-label="复现文档验证案例">
+        <span>在 v0.1.0 源码目录运行</span><code>npm run demo:dsh-conflict</code>
+        <a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/docs/demos/dsh-conflict-demo.md">查看两份原始记录与演示步骤 ↗</a>
       </div>
-      <p class="alpha-note reveal">业务切片摄入是显式调用的只读报告：不会自动把真实业务数据库写入账本或向量缓存；生产导入、跨项目持久化与公网同步需要单独授权与范围审计。</p>
+      <p class="alpha-note reveal">这个演示使用两份指定文档的专用映射，不是通用文档理解测试。<a href="report.html">研究报告</a>中的 M39–M43 业务知识脑与 Post-RAG 集成来自独立分支，未包含在 v0.1.0 中。</p>
     </div>
   </section>
 
@@ -725,47 +734,58 @@ pre .p{color:var(--ember)}
       <div class="sec-head reveal">
         <span class="sec-index">§ 06 — 快速开始</span>
         <div>
-          <h2 id="quick-title">从源码构建，<br>先看计划再写入。</h2>
-          <p class="sec-intro">当前是本地 alpha，从源码构建；不要假设可以直接从 npm 安装已发布版本。非交互与 dry-run 永远只输出计划。</p>
+          <h2 id="quick-title">获取公开预览版，<br>在本地核对一次验收。</h2>
+          <p class="sec-intro">v0.1.0 通过 <a href="https://github.com/happy520ai/agent-nihil-obstat/releases/tag/v0.1.0">GitHub Releases</a> 分发，未发布到 npm 仓库。只想使用命令行，可以下载压缩包；要复现本站案例，请按下面的源码步骤操作。</p>
+        </div>
+      </div>
+
+      <div class="package-info reveal">
+        <div><a class="btn btn-primary" href="https://github.com/happy520ai/agent-nihil-obstat/releases/download/v0.1.0/agent-nihil-obstat-0.1.0.tgz">下载 .tgz 安装包 <span aria-hidden="true">↓</span></a></div>
+        <div>
+          <p>在下载目录运行 <code>npm install --global ./agent-nihil-obstat-0.1.0.tgz</code>，随后用 <code>ano --version</code> 确认版本为 <code>0.1.0</code>。</p>
+          <p class="digest">GitHub 公布的 SHA-256：<code>b5fa6ae7df267465c301b8161f70ada08dd4ff510146585e98a3af7b3fee09ed</code></p>
         </div>
       </div>
 
       <div class="quick-grid">
         <div class="code-card reveal">
-          <div class="code-bar"><span>01 · 构建 &amp; 验证</span><button class="copy-btn" type="button" data-copy="git clone https://github.com/happy520ai/agent-nihil-obstat.git&#10;cd agent-nihil-obstat&#10;npm ci&#10;npm run build&#10;node dist/surface/cli.js --help">复制</button></div>
-<pre><code><span class="p">$</span> git clone https://github.com/happy520ai/agent-nihil-obstat.git
-<span class="p">$</span> cd agent-nihil-obstat
-<span class="p">$</span> npm ci
-<span class="p">$</span> npm run build
-<span class="p">$</span> node dist/surface/cli.js --help</code></pre>
+          <div class="code-bar"><span>01 · 获取固定版本的源码</span><button class="copy-btn" type="button" aria-live="polite">复制</button></div>
+<pre><code><span class="p" aria-hidden="true">$ </span>git clone --depth 1 --branch v0.1.0 https://github.com/happy520ai/agent-nihil-obstat.git
+<span class="p" aria-hidden="true">$ </span>cd agent-nihil-obstat
+<span class="p" aria-hidden="true">$ </span>npm ci</code></pre>
         </div>
 
         <div class="code-card reveal">
-          <div class="code-bar"><span>02 · 预检接入（不写入目标项目）</span><button class="copy-btn" type="button" data-copy="node dist/surface/cli.js setup \&#10;  --root &quot;/absolute/path/to/target-project&quot; \&#10;  --client zcode \&#10;  --yes-dry-run">复制</button></div>
-<pre><code><span class="p">$</span> node dist/surface/cli.js setup \
-    --root "/absolute/path/to/target-project" \
-    --client zcode \
-    --yes-dry-run</code></pre>
+          <div class="code-bar"><span>02 · 复现验收和文档案例</span><button class="copy-btn" type="button" aria-live="polite">复制</button></div>
+<pre><code><span class="p" aria-hidden="true">$ </span>node --test --test-name-pattern="CLI verify runs a real subprocess|explicit T0 still blocks" test/integration/cli.test.ts test/integration/verify-tier-surface.test.ts
+<span class="p" aria-hidden="true">$ </span>npm run demo:dsh-conflict</code></pre>
         </div>
 
         <div class="code-card reveal">
-          <div class="code-bar"><span>03 · 启动 MCP 服务</span><button class="copy-btn" type="button" data-copy="node dist/surface/mcp.js">复制</button></div>
-<pre><code><span class="p">$</span> node dist/surface/mcp.js</code></pre>
+          <div class="code-bar"><span>03 · 构建并预览 ZCode 接入计划</span><button class="copy-btn" type="button" aria-live="polite">复制</button></div>
+<pre><code><span class="p" aria-hidden="true">$ </span>npm run build
+<span class="p" aria-hidden="true">$ </span>node dist/surface/cli.js --version
+<span class="p" aria-hidden="true">$ </span>node dist/surface/cli.js setup --root . --client zcode --yes-dry-run</code></pre>
+        </div>
+
+        <div class="code-card reveal">
+          <div class="code-bar"><span>04 · 启动 MCP 标准输入输出服务</span><button class="copy-btn" type="button" aria-live="polite">复制</button></div>
+<pre><code><span class="p" aria-hidden="true">$ </span>node dist/surface/mcp.js</code></pre>
         </div>
       </div>
 
       <div class="quick-notes reveal">
         <div>
-          <b>环境</b>
-          <p>Node.js 22.18 或更高版本、npm；SQLite 使用 Node 内置 <code>node:sqlite</code>。</p>
+          <b>运行环境</b>
+          <p>准备 Git、Node.js ≥ 22.18 和 npm。首次安装依赖需要网络，演示不需要模型密钥。</p>
         </div>
         <div>
-          <b>接入</b>
-          <p>已有 PM-mcp 项目可先运行 <code>ano connect plan --root &lt;path&gt;</code>，只读预检后再决定。</p>
+          <b>预期输出</b>
+          <p>第 02 步包含三项集成测试，随后是一次 <code>NEEDS_REVIEW</code> 和两次 <code>REFUSE</code>。这些是预期结果。</p>
         </div>
         <div>
-          <b>已验证范围</b>
-          <p>目前只有 ZCode 完成真实 stdio 七工具握手验证；其他客户端的配置映射不等于已实测支持。</p>
+          <b>接入范围</b>
+          <p>第 03 步预检当前目录，不修改项目配置。第 04 步的服务会等待客户端连接；ZCode 已完成七工具握手验证。</p>
         </div>
       </div>
     </div>
@@ -777,8 +797,8 @@ pre .p{color:var(--ember)}
       <div class="sec-head reveal">
         <span class="sec-index">§ 07 — 边界</span>
         <div>
-          <h2 id="bound-title">默认收敛权限，<br>如实说明限制。</h2>
-          <p class="sec-intro">ANO 的设计原则是不替用户扩大授权；它的边界也写在这里，而不是留给想象。</p>
+          <h2 id="bound-title">哪些事仍然需要人来决定？</h2>
+          <p class="sec-intro">预览版适合本地试用与复现。项目接管、真实环境验证和发布批准是三件独立的事。</p>
         </div>
       </div>
 
@@ -786,12 +806,12 @@ pre .p{color:var(--ember)}
         <div class="bound-col reveal">
           <h3>设计原则 <small>PRINCIPLES</small></h3>
           <ul>
-            <li>非交互模式和 dry-run 只输出计划，不写入目标项目。</li>
+            <li>使用 <code>setup --yes-dry-run</code> 只查看配置计划，不写入目标项目。</li>
             <li>配置写入、项目接管和恢复需要显式确认；真实项目切换仍需具名人工授权。</li>
             <li>不自动批准发布，不自动 push、publish 或停用原有 PM-mcp。</li>
             <li>不自动读取客户端会话，不主动采集凭据、令牌或私钥。</li>
-            <li>能力目录的 list 只返回脱敏元数据；load 只加载已激活资产的指定版本，且不执行资产。</li>
-            <li>业务切片摄入是显式只读报告，不自动写入账本或向量缓存；生产导入、跨项目持久化与公网同步需单独授权与范围审计。</li>
+            <li>合成回放只比较建议，不触发工具执行或更改任务状态。</li>
+            <li>只读影子观察（<code>RepositoryShadow</code>）默认关闭。启用后仅观察指定仓库的质量元数据和固定的 Brief 参数冲突，不读取对话正文。</li>
             <li>默认数据保存在本地；导入的历史和导出包可能含敏感信息，分享前应人工检查。</li>
             <li>最终发布批准始终属于人，测试通过或 Gate 通过不等于生产发布授权。</li>
           </ul>
@@ -799,12 +819,12 @@ pre .p{color:var(--ember)}
         <div class="bound-col limits reveal">
           <h3>已知限制 <small>LIMITS</small></h3>
           <ul>
-            <li>当前是本地 alpha，不应直接视为生产级任务系统或发布平台。</li>
-            <li>默认结构分析面向 TypeScript / JavaScript；Python 目前仅有 pytest 与 L0/L1 的隔离夹具证据，相关结构开关默认关闭，不能表述为已全面支持 Python。</li>
+            <li>公开预览版不提供生产就绪或服务等级承诺。试点结果不代表已获得实际业务收益。</li>
+            <li>TypeScript / JavaScript 支持静态结构分析。Python 的 pytest 与 L0/L1 只在隔离样例中验证，结构开关默认关闭。</li>
             <li>静态覆盖和影响范围是启发式结果，不证明业务语义正确，也不能替代真实测试。</li>
             <li>分布式探针和多主高可用属于可选实验模块；现有验证不等同于跨机部署、真实网络分区或生产 SLA。</li>
-            <li>PDF、Word、Excel 等 Office 文档提取尚未实现，返回 unsupported，不会伪装已索引。</li>
-            <li>向量旁路默认关闭；仅显式 vector_enabled=true 时尝试本地 Ollama bge-m3。无可用 provider 时明确标 vector_degraded=true；hash projection 只是离线特征哈希，不是神经 embedding，也不是语义准确性承诺。</li>
+            <li>Go 只分析单个顶层模块的包与导入，不生成函数调用图，不合并工作区或嵌套模块。</li>
+            <li>Go T1 需要 <code>windows/amd64</code>、<code>linux/amd64</code>、<code>darwin/arm64</code> 三个目标的原生测试记录。交叉编译不能代替原生执行。</li>
             <li>除已明确验证的客户端外，不宣称真实兼容；配置目录存在或命令可生成不代表宿主已经验证。</li>
             <li>证据身份不是密码学签名，账本与 Gate 也不能防御所有同用户恶意进程。</li>
             <li>Windows 掉电级持久性尚未得到承诺。</li>
@@ -812,7 +832,7 @@ pre .p{color:var(--ember)}
           </ul>
         </div>
       </div>
-      <p class="alpha-note reveal">STATUS · 本地 alpha · 真实项目验收阶段 · 非生产发布版本 · 不提供服务等级承诺 · MIT License</p>
+      <p class="alpha-note reveal">v0.1.0 · 公开预览版 · <a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/docs/limitations.md">已知限制</a> · <a href="https://github.com/happy520ai/agent-nihil-obstat/blob/v0.1.0/LICENSE">MIT License</a></p>
     </div>
   </section>
 
@@ -827,7 +847,7 @@ pre .p{color:var(--ember)}
 
 <footer class="site-foot">
   <div class="wrap">
-    <span>Agent Nihil Obstat (ANO) · 本地 alpha · MIT License · ano.cmd.gd</span>
+    <span>Agent Nihil Obstat (ANO) · v0.1.0 · MIT License · ano.cmd.gd</span>
     <span class="fnav">
       <a href="report.html">研究报告</a>
       <a href="assets/ano-system-research-report.pdf">PDF</a>
@@ -891,15 +911,17 @@ pre .p{color:var(--ember)}
   window.addEventListener('resize', spy);
   spy();
 
-  // copy buttons
+  // Copy the displayed commands without the shell prompts.
   var buttons = document.querySelectorAll('.copy-btn');
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var text = btn.getAttribute('data-copy') || '';
-      var done = function () {
-        var old = btn.textContent;
-        btn.textContent = '已复制';
-        setTimeout(function () { btn.textContent = old; }, 1500);
+      var code = btn.closest('.code-card').querySelector('code').cloneNode(true);
+      code.querySelectorAll('.p').forEach(function (prompt) { prompt.remove(); });
+      var text = code.textContent.trim();
+      var done = function (copied) {
+        clearTimeout(btn.resetTimer);
+        btn.textContent = copied === false ? '请手动复制' : '已复制';
+        btn.resetTimer = setTimeout(function () { btn.textContent = '复制'; }, 1800);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { fallback(text, done); });
@@ -916,7 +938,7 @@ pre .p{color:var(--ember)}
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
+    try { done(document.execCommand('copy')); } catch (e) { done(false); }
     document.body.removeChild(ta);
   }
 })();
